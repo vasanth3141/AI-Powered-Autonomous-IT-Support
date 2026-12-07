@@ -37,3 +37,14 @@ def test_dockerfile_uses_non_root_user_and_env_example_has_no_real_keys() -> Non
     gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
     assert ".env" in gitignore
     assert "storage/" in gitignore
+
+
+def test_render_blueprint_valid_and_wires_backend_to_frontend() -> None:
+    render_cfg = yaml.safe_load((ROOT / "render.yaml").read_text(encoding="utf-8"))
+    services = {svc["name"]: svc for svc in render_cfg["services"]}
+    assert {"itsupport-api", "itsupport-ui"}.issubset(services.keys())
+    assert services["itsupport-api"]["healthCheckPath"] == "/api/v1/health"
+    assert services["itsupport-ui"]["healthCheckPath"] == "/_stcore/health"
+    assert "alembic upgrade head" in services["itsupport-api"]["startCommand"]
+    ui_env = {item["key"]: item for item in services["itsupport-ui"]["envVars"]}
+    assert ui_env["API_BASE_URL"]["fromService"]["name"] == "itsupport-api"

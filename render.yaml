@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: itsupport-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: alembic upgrade head && python -m scripts.ingest_documents && uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: APP_ENV
+        value: production
+      - key: LLM_PROVIDER
+        value: mock
+      - key: EMBEDDING_PROVIDER
+        value: mock
+      - key: CHROMA_PERSIST_DIR
+        value: ./storage/chroma
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: AUTH_DEV_PASSWORD
+        sync: false
+
+  - type: web
+    name: itsupport-ui
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: streamlit run frontend/app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: API_BASE_URL
+        fromService:
+          type: web
+          name: itsupport-api
+          property: hostport
+      - key: API_REQUEST_TIMEOUT
+        value: "60"

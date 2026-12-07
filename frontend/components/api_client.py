@@ -9,7 +9,27 @@ from typing import Any
 import httpx
 import streamlit as st
 
-API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
+
+def _normalize_base_url(raw_url: str) -> str:
+    cleaned = raw_url.strip().rstrip("/")
+    if not cleaned:
+        return "http://127.0.0.1:8000"
+    if not cleaned.startswith(("http://", "https://")):
+        return f"http://{cleaned}"
+    return cleaned
+
+
+def _request_timeout(default_seconds: float) -> float:
+    raw = os.getenv("API_REQUEST_TIMEOUT", "").strip()
+    if not raw:
+        return default_seconds
+    try:
+        return max(default_seconds, float(raw))
+    except ValueError:
+        return default_seconds
+
+
+API_BASE_URL = _normalize_base_url(os.getenv("API_BASE_URL", "http://127.0.0.1:8000"))
 API_ERRORS: tuple[type[Exception], ...] = (
     httpx.HTTPError,
     ValueError,
@@ -26,7 +46,7 @@ def auth_headers() -> dict[str, str]:
 
 def fetch_health() -> dict[str, Any] | None:
     try:
-        resp = httpx.get(f"{API_BASE_URL}/api/v1/health", timeout=3.0)
+        resp = httpx.get(f"{API_BASE_URL}/api/v1/health", timeout=_request_timeout(3.0))
         resp.raise_for_status()
         return resp.json()
     except httpx.HTTPError:
@@ -37,7 +57,7 @@ def login(username: str, password: str) -> dict[str, Any]:
     resp = httpx.post(
         f"{API_BASE_URL}/api/v1/auth/login",
         json={"username": username, "password": password},
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -55,7 +75,7 @@ def fetch_overview_metrics(
         f"{API_BASE_URL}/api/v1/metrics/overview",
         params=params,
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -83,7 +103,7 @@ def fetch_incidents(
         f"{API_BASE_URL}/api/v1/incidents",
         params=params,
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -93,7 +113,7 @@ def fetch_incident_detail(incident_id: str) -> dict[str, Any]:
     resp = httpx.get(
         f"{API_BASE_URL}/api/v1/incidents/{incident_id}",
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -104,7 +124,7 @@ def update_incident_status(incident_id: str, new_status: str) -> dict[str, Any]:
         f"{API_BASE_URL}/api/v1/incidents/{incident_id}/status",
         json={"status": new_status},
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -115,7 +135,7 @@ def submit_log_analysis(raw_logs: str, *, source: str = "manual", title: str | N
         f"{API_BASE_URL}/api/v1/incidents/analyze",
         json={"raw_logs": raw_logs, "source": source, "title": title or None},
         headers=auth_headers(),
-        timeout=10.0,
+        timeout=_request_timeout(10.0),
     )
     resp.raise_for_status()
     return poll_job(resp.json()["job_id"])
@@ -127,19 +147,19 @@ def upload_log_file(filename: str, content: bytes, *, source: str = "file-upload
         files={"file": (filename, content, "text/plain")},
         data={"source": source},
         headers=auth_headers(),
-        timeout=10.0,
+        timeout=_request_timeout(10.0),
     )
     resp.raise_for_status()
     return poll_job(resp.json()["job_id"])
 
 
 def poll_job(job_id: str, timeout_sec: float = 20.0) -> dict[str, Any]:
-    deadline = time.monotonic() + timeout_sec
+    deadline = time.monotonic() + _request_timeout(timeout_sec)
     while time.monotonic() < deadline:
         resp = httpx.get(
             f"{API_BASE_URL}/api/v1/jobs/{job_id}",
             headers=auth_headers(),
-            timeout=5.0,
+            timeout=_request_timeout(5.0),
         )
         resp.raise_for_status()
         data = resp.json()
@@ -163,7 +183,7 @@ def fetch_approvals(
         f"{API_BASE_URL}/api/v1/actions",
         params=params,
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -174,7 +194,7 @@ def decide_action(action_id: str, decision: str, comment: str | None = None) -> 
         f"{API_BASE_URL}/api/v1/actions/{action_id}/{decision}",
         json={"comment": comment or None},
         headers=auth_headers(),
-        timeout=10.0,
+        timeout=_request_timeout(10.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -184,7 +204,7 @@ def fetch_knowledge_docs() -> dict[str, Any]:
     resp = httpx.get(
         f"{API_BASE_URL}/api/v1/knowledge",
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -195,7 +215,7 @@ def upload_knowledge_doc(filename: str, content: bytes) -> dict[str, Any]:
         f"{API_BASE_URL}/api/v1/knowledge/upload",
         files={"file": (filename, content)},
         headers=auth_headers(),
-        timeout=15.0,
+        timeout=_request_timeout(15.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -205,7 +225,7 @@ def delete_knowledge_doc(document_id: str) -> dict[str, Any]:
     resp = httpx.delete(
         f"{API_BASE_URL}/api/v1/knowledge/{document_id}",
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -219,7 +239,7 @@ def search_knowledge(query: str, *, top_k: int = 5, doc_type: str | None = None)
         f"{API_BASE_URL}/api/v1/knowledge/search",
         json=payload,
         headers=auth_headers(),
-        timeout=10.0,
+        timeout=_request_timeout(10.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -230,7 +250,7 @@ def ask_assistant(message: str, *, incident_id: str | None = None) -> dict[str, 
         f"{API_BASE_URL}/api/v1/assistant/chat",
         json={"message": message, "incident_id": incident_id or None, "top_k": 4},
         headers=auth_headers(),
-        timeout=15.0,
+        timeout=_request_timeout(15.0),
     )
     resp.raise_for_status()
     return resp.json()
@@ -248,7 +268,7 @@ def stream_assistant(
         f"{API_BASE_URL}/api/v1/assistant/chat/stream",
         json={"message": message, "incident_id": incident_id or None, "top_k": 4},
         headers=auth_headers(),
-        timeout=30.0,
+        timeout=_request_timeout(30.0),
     ) as resp:
         resp.raise_for_status()
         current_event = "message"
@@ -276,7 +296,7 @@ def fetch_audit_logs(limit: int = 50) -> dict[str, Any]:
         f"{API_BASE_URL}/api/v1/audit-logs",
         params={"limit": limit},
         headers=auth_headers(),
-        timeout=5.0,
+        timeout=_request_timeout(5.0),
     )
     resp.raise_for_status()
     return resp.json()

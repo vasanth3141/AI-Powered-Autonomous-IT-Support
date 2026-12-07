@@ -39,7 +39,16 @@ Per project policy, no live demo URL is promised until limits are tested on the 
 | **Fly.io Free Plan** | $5/mo credit (requires credit card); 1 dev Postgres + max 3 machines | Bills continuously unless `auto_stop_machines` enabled; 256–512 MB RAM tight | Yes, with care to stay under $5/mo | Requires credit card upfront; risks Pay-As-You-Go overage if machines stay awake. |
 | **Hugging Face Spaces** | Free tier limited to Static HTML or 2 ZeroGPU Gradio Spaces | Custom Docker / Streamlit Spaces generally require PRO | Not on free tier | Not recommended for multi-container FastAPI + Streamlit + Postgres. |
 
-### Recommended Free Deployment Architecture
-1. **Database:** **Neon** free PostgreSQL (`DATABASE_URL=postgresql+psycopg://...`).
-2. **App Compute:** **Railway Free Plan** (FastAPI service + Streamlit service + 0.5 GB ChromaDB volume) **or** **Render Free Web Services** (re-seeding `data/knowledge_base/` into ChromaDB on startup).
-3. **Embeddings in 512 MB Free Containers:** Set `EMBEDDING_PROVIDER=gemini` (with `GEMINI_API_KEY`) to keep container RAM well under 512 MB, or run locally with Docker Compose for `EMBEDDING_PROVIDER=local` (`ONNXMiniLM_L6_V2`).
+### Recommended Free Deployment Architecture (Render + Neon)
+This repo includes a [`render.yaml`](render.yaml) Blueprint that deploys **both** `itsupport-api` (FastAPI) and `itsupport-ui` (Streamlit) on Render Free Tier, connected over Render's internal network (`hostport`), paired with **Neon** free PostgreSQL:
+
+1. **Create a free Neon PostgreSQL database** at [neon.tech](https://neon.tech):
+   - Create a project -> click **Connect** -> copy the **Connection string** (starts with `postgresql://...`).
+2. **Deploy via Render Blueprint** at [dashboard.render.com](https://dashboard.render.com):
+   - Click **New +** -> **Blueprint** -> select your GitHub repository (`vasanth3141/AI-Powered-Autonomous-IT-Support`).
+   - When prompted for `sync: false` environment variables on `itsupport-api`:
+     - **`DATABASE_URL`**: paste your Neon `postgresql://...` connection string.
+     - **`AUTH_DEV_PASSWORD`**: choose a strong password for signing into the Streamlit UI (`approver` / `analyst` / `viewer`).
+   - Click **Deploy Blueprint** (`JWT_SECRET_KEY` is auto-generated, `alembic upgrade head` creates tables on Neon, and `python -m scripts.ingest_documents` seeds runbooks into ChromaDB on boot).
+3. **Open your live Streamlit UI** from the `itsupport-ui` service URL (`https://<your-ui>.onrender.com`). Note: on the first load after 15 min idle, allow ~40–60s for Render's free container cold wake (`API_REQUEST_TIMEOUT=60` is preconfigured).
+4. *(Optional)* **Enable live Google Gemini**: in the `itsupport-api` **Environment** tab on Render, add `GEMINI_API_KEY`, and change `LLM_PROVIDER=gemini` and `EMBEDDING_PROVIDER=gemini` (keeps container RAM under 512 MB; do not use `EMBEDDING_PROVIDER=local` on 512 MB free instances).
