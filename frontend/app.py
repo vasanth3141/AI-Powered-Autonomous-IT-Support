@@ -1,0 +1,144 @@
+"""Streamlit entrypoint for the AI IT Support & Root Cause Analysis Command Center."""
+
+import streamlit as st
+
+from components import api_client
+
+st.set_page_config(
+    page_icon=":material/security:",
+    layout="wide",
+)
+
+# Initialize shared session state
+if "access_token" not in st.session_state:
+    st.session_state.access_token = None
+if "username" not in st.session_state:
+    st.session_state.username = None
+if "role" not in st.session_state:
+    st.session_state.role = None
+if "selected_incident_id" not in st.session_state:
+    st.session_state.selected_incident_id = None
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
+health = api_client.fetch_health()
+
+# Sidebar authentication & system status
+with st.sidebar:
+    st.markdown("### Incident Command Center")
+    if health:
+        llm_mode = str(health.get("llm_provider", "mock")).upper()
+        st.badge(f"API Online • {health.get('database', 'ok').upper()}", color="green")
+        if llm_mode == "MOCK":
+            st.badge("Mock LLM Mode (Offline)", color="orange")
+        else:
+            st.badge(f"LLM: {llm_mode}", color="blue")
+    else:
+        st.badge("API Offline", color="red")
+
+    st.divider()
+    if st.session_state.access_token:
+        st.caption(
+            f"Operator: **{st.session_state.username}** (`{st.session_state.role}`)"
+        )
+        if st.button("Sign out", icon=":material/logout:", width="stretch"):
+            st.session_state.access_token = None
+            st.session_state.username = None
+            st.session_state.role = None
+            st.session_state.selected_incident_id = None
+            st.rerun()
+    else:
+        st.markdown("**Sign in (RBAC)**")
+        login_user = st.selectbox(
+            "Role account",
+            options=["approver", "analyst", "viewer"],
+            key="login_user_select",
+        )
+        login_pw = st.text_input(
+            "Password",
+            value="DevPass123!",
+            type="password",
+            key="login_pw_input",
+            help="Default local dev password is DevPass123! (unless overridden via AUTH_DEV_PASSWORD in .env).",
+        )
+        st.caption("Default password: `DevPass123!` (clear if browser autofilled).")
+        if st.button("Sign in", type="primary", icon=":material/login:", width="stretch"):
+            try:
+                token_data = api_client.login(login_user, login_pw)
+                st.session_state.access_token = token_data["access_token"]
+                st.session_state.username = token_data["username"]
+                st.session_state.role = token_data["role"]
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Sign-in failed: {exc}", icon=":material/error:")
+
+# Define multi-page navigation using app_pages/
+pages = {
+    "Command Center": [
+        st.Page(
+            "app_pages/overview.py",
+            title="Overview",
+            icon=":material/dashboard:",
+            help="Incident Command Center: live KPIs, top hypothesis banner, 3-column incident board, workflow graph, and pending approvals.",
+        ),
+        st.Page(
+            "app_pages/log_analyzer.py",
+            title="Log Analyzer",
+            icon=":material/terminal:",
+            help="Paste or upload raw logs to run the 9-node redaction, classification, RCA, and verification workflow.",
+        ),
+        st.Page(
+            "app_pages/incidents.py",
+            title="Incidents & Root Cause",
+            icon=":material/troubleshoot:",
+            help="Browse, filter, and inspect incidents, redacted logs, ranked hypotheses, citations, and workflow status.",
+        ),
+    ],
+    "Intelligence & Knowledge": [
+        st.Page(
+            "app_pages/assistant.py",
+            title="AI Assistant",
+            icon=":material/smart_toy:",
+            help="Ask grounded SRE questions backed by uploaded runbooks and optional incident context.",
+        ),
+        st.Page(
+            "app_pages/knowledge_base.py",
+            title="Knowledge Base",
+            icon=":material/menu_book:",
+            help="Upload, search, and manage PDF/TXT/MD runbooks indexed in ChromaDB.",
+        ),
+        st.Page(
+            "app_pages/workflow_and_eval.py",
+            title="Workflow & Metrics",
+            icon=":material/account_tree:",
+            help="Inspect the 9-node LangGraph execution trace and measured evaluation benchmarks.",
+        ),
+    ],
+    "System": [
+        st.Page(
+            "app_pages/settings_audit.py",
+            title="Settings & Audit",
+            icon=":material/admin_panel_settings:",
+            help="View system configuration, RBAC session status, and immutable audit logs.",
+        ),
+    ],
+}
+
+nav = st.navigation(pages, position="sidebar")
+
+if not health:
+    st.error(
+        f"Backend API is unreachable at `{api_client.API_BASE_URL}`. "
+        "Start it with: `.\\.venv\\Scripts\\python.exe -m uvicorn backend.main:app --reload`",
+        title="Backend Disconnected",
+    )
+
+if not st.session_state.access_token:
+    st.title(nav.title, icon=nav.icon)
+    st.info(
+        "Sign in using the left sidebar (`approver`, `analyst`, or `viewer`) to access live incident telemetry.",
+        title="Authentication Required",
+    )
+    st.stop()
+
+nav.run()

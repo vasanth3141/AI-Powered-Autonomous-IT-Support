@@ -1,0 +1,8 @@
+2026-12-07 10:22:08 INFO [worker] Initializing background job consumer
+2026-12-07 10:22:10 CRITICAL [worker] Traceback (most recent call last):
+  File "/app/backend/worker.py", line 14, in <module>
+    from backend.integrations import legacy_mailer
+  File "/app/backend/integrations/__init__.py", line 3, in <module>
+    import missing_dependency_pkg
+ModuleNotFoundError: No module named 'missing_dependency_pkg'
+2026-12-07 10:22:11 ERROR [worker] Worker process exited with code 1

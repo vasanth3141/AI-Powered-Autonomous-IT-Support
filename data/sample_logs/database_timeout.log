@@ -1,0 +1,3 @@
+2026-12-07 10:35:11 WARNING [analytics-api] Slow SQL query detected on table audit_events (duration=28500ms)
+2026-12-07 10:35:13 ERROR [analytics-api] OperationalError: canceling statement due to statement timeout
+2026-12-07 10:35:15 ERROR [analytics-api] MySQLdb.OperationalError: (1205, 'Lock wait timeout exceeded; try restarting transaction')

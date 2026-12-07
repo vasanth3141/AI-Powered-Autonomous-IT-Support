@@ -1,0 +1,291 @@
+{
+  "generated_at": "2026-12-07T12:26:06.773430+00:00",
+  "environment": {
+    "llm_provider": "mock",
+    "llm_model": "mock-sre-analyzer-v1",
+    "embedding_provider": "mock",
+    "is_mock_mode": true
+  },
+  "dataset": {
+    "name": "it_support_labeled_logs_v1",
+    "total_samples": 110,
+    "dev_count": 33,
+    "test_count": 77,
+    "labeling_method": "Human-authored synthetic SRE failure logs plus LogHub-inspired syslog/HDFS/Apache formats, assigned by deterministic ground-truth taxonomy.",
+    "known_biases": "1. Synthetic & LogHub-inspired examples contain cleaner error signatures than noisy multi-megabyte production logs. 2. Class distribution is balanced (10 per category), whereas production incidents are heavily skewed toward 4xx/5xx and transient network timeouts. 3. Edge cases like disk-space warnings or hardware errors test out-of-taxonomy fallback behavior."
+  },
+  "rag_dataset": {
+    "name": "rag_benchmark_v1",
+    "description": "Troubleshooting Q&A pairs mapped to seed runbooks plus unanswerable hallucination traps.",
+    "knowledge_base_files": [
+      "mysql_runbook.md",
+      "http_5xx_playbook.md",
+      "python_oom_diagnostics.txt"
+    ],
+    "known_biases": "Small curated corpus of 3 runbooks; does not test large-scale multi-thousand-chunk distractor interference."
+  },
+  "classification": {
+    "total": 77,
+    "accuracy": 0.987,
+    "macro_precision": 0.9886,
+    "macro_recall": 0.987,
+    "macro_f1": 0.9869,
+    "per_class": {
+      "auth_failure": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "config_error": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "database_connection": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "database_timeout": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "http_4xx": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "http_5xx": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "memory_cpu": {
+        "support": 7,
+        "precision": 0.875,
+        "recall": 1.0,
+        "f1": 0.9333
+      },
+      "network_timeout": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "python_runtime": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "server_unavailable": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "unknown": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 0.8571,
+        "f1": 0.9231
+      }
+    },
+    "labels": [
+      "auth_failure",
+      "config_error",
+      "database_connection",
+      "database_timeout",
+      "http_4xx",
+      "http_5xx",
+      "memory_cpu",
+      "network_timeout",
+      "python_runtime",
+      "server_unavailable",
+      "unknown"
+    ],
+    "confusion_matrix": {
+      "auth_failure": {
+        "auth_failure": 7,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "config_error": {
+        "auth_failure": 0,
+        "config_error": 7,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "database_connection": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 7,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "database_timeout": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 7,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "http_4xx": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 7,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "http_5xx": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 7,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "memory_cpu": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 7,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "network_timeout": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 7,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "python_runtime": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 7,
+        "server_unavailable": 0,
+        "unknown": 0
+      },
+      "server_unavailable": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 0,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 7,
+        "unknown": 0
+      },
+      "unknown": {
+        "auth_failure": 0,
+        "config_error": 0,
+        "database_connection": 0,
+        "database_timeout": 0,
+        "http_4xx": 0,
+        "http_5xx": 0,
+        "memory_cpu": 1,
+        "network_timeout": 0,
+        "python_runtime": 0,
+        "server_unavailable": 0,
+        "unknown": 6
+      }
+    },
+    "p50_latency_ms": 0.27,
+    "p95_latency_ms": 1.04,
+    "classification_methods": {
+      "rule": 70,
+      "hybrid_llm": 7
+    }
+  },
+  "rag": {
+    "k": 3,
+    "queries": 10,
+    "precision_at_k": 0.6833,
+    "recall_at_k": 1.0,
+    "mrr": 0.95,
+    "citation_correctness": 0.5,
+    "evidence_keyword_support": 1.0,
+    "p50_latency_ms": 10.47,
+    "p95_latency_ms": 18.25,
+    "unanswerable_queries": 5,
+    "abstention_accuracy": 1.0,
+    "hallucination_rate_on_unanswerable": 0.0
+  },
+  "system": {
+    "api_e2e_samples": 10,
+    "api_error_rate": 0.0,
+    "e2e_p50_latency_ms": 68.88,
+    "e2e_p95_latency_ms": 126.5
+  },
+  "limitations": [
+    "Results generated under MockLLMProvider / DeterministicMockEmbedder measure deterministic rule/parser/pipeline behavior and retrieval wiring\u2014NOT live Gemini reasoning quality.",
+    "Log classification dataset (110 samples: 33 dev, 77 test) is balanced across 11 categories; production traffic is class-imbalanced.",
+    "RAG corpus currently contains 3 curated runbooks; Recall@K and MRR will drop as corpus distractor density scales."
+  ]
+}

@@ -1,0 +1,1002 @@
+{
+  "metadata": {
+    "name": "it_support_labeled_logs_v1",
+    "total_samples": 110,
+    "dev_count": 33,
+    "test_count": 77,
+    "labeling_method": "Human-authored synthetic SRE failure logs plus LogHub-inspired syslog/HDFS/Apache formats, assigned by deterministic ground-truth taxonomy.",
+    "known_biases": "1. Synthetic & LogHub-inspired examples contain cleaner error signatures than noisy multi-megabyte production logs. 2. Class distribution is balanced (10 per category), whereas production incidents are heavily skewed toward 4xx/5xx and transient network timeouts. 3. Edge cases like disk-space warnings or hardware errors test out-of-taxonomy fallback behavior."
+  },
+  "samples": [
+    {
+      "id": "log_001",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:01:01 ERROR [orders] OperationalError: (2003, \"Can't connect to MySQL server on '10.0.2.15:3306'\")"
+    },
+    {
+      "id": "log_002",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:02:01 CRITICAL [billing] psycopg.OperationalError: could not connect to server: Connection refused on port 5432"
+    },
+    {
+      "id": "log_003",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:03:01 ERROR [pool] ECONNREFUSED 10.0.4.12:3306 MySQL socket unreachable"
+    },
+    {
+      "id": "log_004",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:04:01 ERROR [auth] FATAL: remaining connection slots are reserved; too many connections on postgres"
+    },
+    {
+      "id": "log_005",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:05:01Z\",\"level\":\"ERROR\",\"service\":\"catalog\",\"message\":\"Can't connect to MySQL server on db-primary:3306\"}"
+    },
+    {
+      "id": "log_006",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:06:01 ERROR [users] OperationalError: connection refused trying to reach postgres primary"
+    },
+    {
+      "id": "log_007",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:07:01 CRITICAL [ledger] password authentication failed for user app_ro on postgres"
+    },
+    {
+      "id": "log_008",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:08:01Z\",\"level\":\"CRITICAL\",\"service\":\"orders\",\"message\":\"ECONNREFUSED connecting to 10.0.1.9:5432\"}"
+    },
+    {
+      "id": "log_009",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:09:01 ERROR [worker] Can't connect to MySQL server on 'db-replica' (111)"
+    },
+    {
+      "id": "log_010",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_connection",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:10:01 ERROR [api] Connection refused on localhost:5432 during startup"
+    },
+    {
+      "id": "log_011",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:11:01 ERROR [analytics] OperationalError: canceling statement due to statement timeout"
+    },
+    {
+      "id": "log_012",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:12:01 ERROR [orders] MySQLdb.OperationalError: (1205, 'Lock wait timeout exceeded; try restarting transaction')"
+    },
+    {
+      "id": "log_013",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:13:01 ERROR [billing] Deadlock found when trying to get lock on table invoices"
+    },
+    {
+      "id": "log_014",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:14:01Z\",\"level\":\"ERROR\",\"service\":\"reporting\",\"message\":\"SQL query timed out after 30000ms\"}"
+    },
+    {
+      "id": "log_015",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:15:01 ERROR [etl] Lost connection to MySQL server during query on audit_events"
+    },
+    {
+      "id": "log_016",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:16:01 ERROR [db-proxy] statement timeout exceeded for SELECT * FROM ledger_entries"
+    },
+    {
+      "id": "log_017",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:17:01 WARNING [db] Query execution timed out waiting for table metadata lock"
+    },
+    {
+      "id": "log_018",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:18:01Z\",\"level\":\"ERROR\",\"service\":\"sync\",\"message\":\"Lock wait timeout on orders_items\"}"
+    },
+    {
+      "id": "log_019",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:19:01 ERROR [api] PostgreSQL canceling statement due to statement timeout"
+    },
+    {
+      "id": "log_020",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "database_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:20:01 ERROR [worker] Deadlock found during batch upsert"
+    },
+    {
+      "id": "log_021",
+      "split": "dev",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:21:01Z\",\"level\":\"ERROR\",\"service\":\"gateway\",\"message\":\"POST /api/v1/checkout failed\",\"status\":500}"
+    },
+    {
+      "id": "log_022",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:22:01 ERROR [nginx] 502 Bad Gateway while reading response header from upstream"
+    },
+    {
+      "id": "log_023",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:23:01 ERROR [api] Internal Server Error returned on GET /v1/orders"
+    },
+    {
+      "id": "log_024",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:24:01Z\",\"level\":\"ERROR\",\"service\":\"edge\",\"message\":\"Upstream returned 500 Internal Server Error\",\"status\":500}"
+    },
+    {
+      "id": "log_025",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:25:01 ERROR [proxy] HTTP/1.1 502 Bad Gateway from backend pool"
+    },
+    {
+      "id": "log_026",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:26:01 ERROR [gateway] POST /pay responded 500 Internal Server Error"
+    },
+    {
+      "id": "log_027",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:27:01Z\",\"level\":\"ERROR\",\"service\":\"ingress\",\"message\":\"Bad Gateway from payment-svc\",\"status\":502}"
+    },
+    {
+      "id": "log_028",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:28:01 ERROR [web] Unhandled 500 error in /api/v2/export"
+    },
+    {
+      "id": "log_029",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:29:01 ERROR [apache] AH01102: error reading status line from remote server -> 502"
+    },
+    {
+      "id": "log_030",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_5xx",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:30:01 ERROR [gateway] Client received 500 Internal Server Error"
+    },
+    {
+      "id": "log_031",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:31:01 WARNING [nginx] GET /api/v2/invoices/991 -> 404 Not Found"
+    },
+    {
+      "id": "log_032",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:32:01 WARNING [gateway] POST /api/v1/orders -> 400 Bad Request invalid JSON"
+    },
+    {
+      "id": "log_033",
+      "split": "dev",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:33:01Z\",\"level\":\"WARNING\",\"service\":\"api\",\"message\":\"Rate limit exceeded: 429 Too Many Requests\",\"status\":429}"
+    },
+    {
+      "id": "log_034",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:34:01 WARNING [api] Validation failed returning 422 Unprocessable Entity"
+    },
+    {
+      "id": "log_035",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:35:01 WARNING [apache] File does not exist: /var/www/static/missing.js (404)"
+    },
+    {
+      "id": "log_036",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:36:01Z\",\"level\":\"WARNING\",\"service\":\"ingress\",\"message\":\"Route /legacy/ping Not Found\",\"status\":404}"
+    },
+    {
+      "id": "log_037",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:37:01 WARNING [api] Client exceeded quota: HTTP 429 Too Many Requests"
+    },
+    {
+      "id": "log_038",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:38:01 WARNING [gateway] Malformed query parameter resulted in 400 Bad Request"
+    },
+    {
+      "id": "log_039",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:39:01 WARNING [nginx] HEAD /healthz_v1 404 Not Found"
+    },
+    {
+      "id": "log_040",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "http_4xx",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 10:40:01 WARNING [api] Request body schema mismatch -> 422"
+    },
+    {
+      "id": "log_041",
+      "split": "dev",
+      "format": "python_traceback",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:41:01 CRITICAL [worker] Traceback (most recent call last):\n  File \"/app/main.py\", line 12, in <module>\n    import missing_pkg\nModuleNotFoundError: No module named 'missing_pkg'"
+    },
+    {
+      "id": "log_042",
+      "split": "dev",
+      "format": "python_traceback",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:42:01 ERROR [api] Traceback (most recent call last):\n  File \"/app/handler.py\", line 44, in run\n    return data['user_id']\nKeyError: 'user_id'"
+    },
+    {
+      "id": "log_043",
+      "split": "dev",
+      "format": "python_traceback",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:43:01 ERROR [etl] Traceback (most recent call last):\n  File \"/app/etl.py\", line 89, in parse\n    x = obj.strip()\nAttributeError: 'NoneType' object has no attribute 'strip'"
+    },
+    {
+      "id": "log_044",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:44:01 ERROR [worker] ImportError: cannot import name 'LegacyClient' from 'backend.clients'"
+    },
+    {
+      "id": "log_045",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:45:01 ERROR [api] TypeError: unsupported operand type(s) for +: 'int' and 'str'"
+    },
+    {
+      "id": "log_046",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:46:01 ERROR [api] ValueError: invalid literal for int() with base 10: 'abc'"
+    },
+    {
+      "id": "log_047",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:47:01 ERROR [calc] ZeroDivisionError: division by zero in metric aggregator"
+    },
+    {
+      "id": "log_048",
+      "split": "test",
+      "format": "python_traceback",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:48:01 ERROR [jobs] Traceback (most recent call last):\n  File \"/app/job.py\", line 7, in exec\n    raise RuntimeError('worker pool closed')\nRuntimeError: worker pool closed"
+    },
+    {
+      "id": "log_049",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 10:49:01 CRITICAL [api] ModuleNotFoundError: No module named 'uvicorn'"
+    },
+    {
+      "id": "log_050",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "python_runtime",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:50:01Z\",\"level\":\"ERROR\",\"service\":\"worker\",\"message\":\"Unhandled AttributeError in serializer\"}"
+    },
+    {
+      "id": "log_051",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:51:01 CRITICAL [kernel] Out of memory: Killed process 4211 (python) total-vm:2412000kB"
+    },
+    {
+      "id": "log_052",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:52:01 CRITICAL [exporter] MemoryError: Cannot allocate memory while buffering export batch"
+    },
+    {
+      "id": "log_053",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:53:01 CRITICAL [kernel] oom-killer invoked by container cgroup limit"
+    },
+    {
+      "id": "log_054",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:54:01Z\",\"level\":\"CRITICAL\",\"service\":\"ml-svc\",\"message\":\"Process killed due to Out of memory\"}"
+    },
+    {
+      "id": "log_055",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:55:01 ERROR [kubelet] CPU throttling exceeded 95% and high CPU usage 98% on node-03"
+    },
+    {
+      "id": "log_056",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:56:01 CRITICAL [worker] OOM-killer terminated child worker pid 8832"
+    },
+    {
+      "id": "log_057",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:57:01 CRITICAL [os] Cannot allocate memory for mmap buffer"
+    },
+    {
+      "id": "log_058",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 10:58:01 ERROR [api] High CPU usage 94% sustained for 10m; CPU throttling active"
+    },
+    {
+      "id": "log_059",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T10:59:01Z\",\"level\":\"CRITICAL\",\"service\":\"batch\",\"message\":\"MemoryError in dataframe merge\"}"
+    },
+    {
+      "id": "log_060",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "memory_cpu",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:00:01 CRITICAL [kernel] Killed process 9102 (gunicorn) out of memory"
+    },
+    {
+      "id": "log_061",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:01:01 ERROR [auth] Authentication failed for principal svc-ingest"
+    },
+    {
+      "id": "log_062",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:02:01 ERROR [auth] HTTP 401 Unauthorized: JWT signature has expired"
+    },
+    {
+      "id": "log_063",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:03:01 ERROR [db] Access denied for user 'readonly'@'10.0.1.5'"
+    },
+    {
+      "id": "log_064",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:04:01Z\",\"level\":\"ERROR\",\"service\":\"gateway\",\"message\":\"Invalid token presented on /api/v1/actions\",\"status\":401}"
+    },
+    {
+      "id": "log_065",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:05:01 ERROR [rbac] 403 Forbidden: role analyst cannot approve action"
+    },
+    {
+      "id": "log_066",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:06:01 WARNING [sshd] Login failed for invalid user deploy from 198.51.100.12"
+    },
+    {
+      "id": "log_067",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:07:01 ERROR [oidc] JWT expired for client mobile-app"
+    },
+    {
+      "id": "log_068",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:08:01 ERROR [api] Invalid credentials supplied to /auth/login"
+    },
+    {
+      "id": "log_069",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:09:01Z\",\"level\":\"ERROR\",\"service\":\"auth\",\"message\":\"Authentication failed: signature has expired\"}"
+    },
+    {
+      "id": "log_070",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "auth_failure",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:10:01 ERROR [vault] 403 Forbidden reading secret path"
+    },
+    {
+      "id": "log_071",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:11:01 ERROR [webhook] httpx.ConnectTimeout: timed out connecting to partner endpoint"
+    },
+    {
+      "id": "log_072",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:12:01 ERROR [client] httpx.ReadTimeout: read operation timed out after 15.0s"
+    },
+    {
+      "id": "log_073",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:13:01 ERROR [nginx] upstream returned 504 Gateway Timeout"
+    },
+    {
+      "id": "log_074",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:14:01Z\",\"level\":\"ERROR\",\"service\":\"mailer\",\"message\":\"Connection timed out to smtp.example.internal\"}"
+    },
+    {
+      "id": "log_075",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:15:01 ERROR [worker] socket.gaierror: [Errno -2] Name or service not known"
+    },
+    {
+      "id": "log_076",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:16:01 ERROR [proxy] ECONNRESET: socket hang up reading upstream"
+    },
+    {
+      "id": "log_077",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:17:01 ERROR [resolver] DNS lookup failed for auth.internal"
+    },
+    {
+      "id": "log_078",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:18:01Z\",\"level\":\"ERROR\",\"service\":\"sync\",\"message\":\"504 Gateway Timeout from inventory API\",\"status\":504}"
+    },
+    {
+      "id": "log_079",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:19:01 ERROR [agent] ConnectTimeout contacting telemetry collector"
+    },
+    {
+      "id": "log_080",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "network_timeout",
+      "expected_severity": "high",
+      "raw_logs": "2026-12-07 11:20:01 ERROR [api] ReadTimeout waiting for payment provider"
+    },
+    {
+      "id": "log_081",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:21:01 CRITICAL [ingress] 503 Service Unavailable: no live upstreams in pool"
+    },
+    {
+      "id": "log_082",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:22:01 CRITICAL [k8s] Pod orders-api-7f8d entered CrashLoopBackOff"
+    },
+    {
+      "id": "log_083",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:23:01 CRITICAL [k8s] Node worker-04 status changed to Node NotReady"
+    },
+    {
+      "id": "log_084",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:24:01Z\",\"level\":\"CRITICAL\",\"service\":\"lb\",\"message\":\"Service Unavailable for backend pool\",\"status\":503}"
+    },
+    {
+      "id": "log_085",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:25:01 CRITICAL [monitor] Readiness health check failed on billing-pod-2"
+    },
+    {
+      "id": "log_086",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:26:01 CRITICAL [envoy] upstream host 10.0.5.9:8000 unreachable"
+    },
+    {
+      "id": "log_087",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:27:01 CRITICAL [haproxy] Server backend/app01 is DOWN, 503 Service Unavailable"
+    },
+    {
+      "id": "log_088",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:28:01 CRITICAL [kubelet] Readiness probe health check failed 5 consecutive times"
+    },
+    {
+      "id": "log_089",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:29:01Z\",\"level\":\"CRITICAL\",\"service\":\"ingress\",\"message\":\"No live upstreams available\",\"status\":503}"
+    },
+    {
+      "id": "log_090",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "server_unavailable",
+      "expected_severity": "critical",
+      "raw_logs": "2026-12-07 11:30:01 CRITICAL [k8s] Container worker stuck in CrashLoopBackOff"
+    },
+    {
+      "id": "log_091",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:31:01 ERROR [boot] Missing required env variable JWT_SECRET_KEY"
+    },
+    {
+      "id": "log_092",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:32:01 ERROR [config] Configuration error: invalid YAML syntax in settings.yml"
+    },
+    {
+      "id": "log_093",
+      "split": "dev",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:33:01Z\",\"level\":\"ERROR\",\"service\":\"api\",\"message\":\"Pydantic ValidationError: environment variable DATABASE_URL not set\"}"
+    },
+    {
+      "id": "log_094",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:34:01 ERROR [boot] Key REDIS_HOST not configured in environment"
+    },
+    {
+      "id": "log_095",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:35:01 ERROR [app] Missing env key S3_BUCKET_NAME"
+    },
+    {
+      "id": "log_096",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:36:01 ERROR [parser] Invalid YAML at line 14 of configmap.yaml"
+    },
+    {
+      "id": "log_097",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:37:01 ERROR [boot] Configuration error: unsupported log level 'TRACE_ALL'"
+    },
+    {
+      "id": "log_098",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:38:01Z\",\"level\":\"ERROR\",\"service\":\"worker\",\"message\":\"Environment variable BROKER_URL not set\"}"
+    },
+    {
+      "id": "log_099",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:39:01 ERROR [settings] ValidationError loading Settings from .env"
+    },
+    {
+      "id": "log_100",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "config_error",
+      "expected_severity": "medium",
+      "raw_logs": "2026-12-07 11:40:01 ERROR [boot] Key WEBHOOK_SECRET not configured"
+    },
+    {
+      "id": "log_101",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:41:01 INFO [cron] Scheduled nightly snapshot completed cleanly"
+    },
+    {
+      "id": "log_102",
+      "split": "dev",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:42:01 INFO [worker] Processed 150 queued messages"
+    },
+    {
+      "id": "log_103",
+      "split": "dev",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:43:01Z\",\"level\":\"INFO\",\"service\":\"scheduler\",\"message\":\"Heartbeat tick ok\"}"
+    },
+    {
+      "id": "log_104",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:44:01 INFO [hdfs] Receiving block blk_10492 src: 10.0.1.2 dest: 10.0.1.3"
+    },
+    {
+      "id": "log_105",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:45:01 DEBUG [cache] Warmed 42 catalog entries"
+    },
+    {
+      "id": "log_106",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:46:01 INFO [api] Startup banner printed"
+    },
+    {
+      "id": "log_107",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "loghub_inspired",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:47:01 WARNING [disk] Free disk space on /var/log dropped below 15%"
+    },
+    {
+      "id": "log_108",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:48:01 ERROR [printer] Paper tray empty on office-mfp-2"
+    },
+    {
+      "id": "log_109",
+      "split": "test",
+      "format": "json",
+      "origin": "synthetic",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "{\"timestamp\":\"2026-12-07T11:49:01Z\",\"level\":\"INFO\",\"service\":\"audit\",\"message\":\"Rotated archive file\"}"
+    },
+    {
+      "id": "log_110",
+      "split": "test",
+      "format": "plain_text",
+      "origin": "synthetic",
+      "expected_category": "unknown",
+      "expected_severity": "info",
+      "raw_logs": "2026-12-07 11:50:01 INFO [metrics] Flushed telemetry batch"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+Python Runtime & Memory Exhaustion (OOM) Diagnostics Guide
+===========================================================
+
+1. ModuleNotFoundError / ImportError:
+   - Verify active virtual environment path and installed packages (`pip list`).
+   - Confirm PYTHONPATH / working directory matches the project root before starting Uvicorn or background workers.
+
+2. Kernel Out-Of-Memory (OOM) Kill & MemoryError:
+   - Check `dmesg -T | grep -i oom` or Kubernetes pod termination reason `OOMKilled`.
+   - Avoid loading multi-gigabyte exports or full file contents into memory; switch to streaming/chunked processing.
+   - Compare container memory limits against peak RSS usage before increasing replicas or limits.

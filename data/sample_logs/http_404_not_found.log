@@ -1,0 +1,3 @@
+2026-12-07 10:20:10 INFO [ingress-nginx] GET /api/v2/invoices/98123 -> 404 Not Found (upstream=billing-svc)
+2026-12-07 10:20:11 WARNING [ingress-nginx] GET /api/v2/invoices/98124 -> 404 Not Found (upstream=billing-svc)
+2026-12-07 10:20:12 WARNING [ingress-nginx] High rate of 404 Not Found responses on /api/v2/invoices/*

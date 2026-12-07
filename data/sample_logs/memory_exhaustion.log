@@ -1,0 +1,3 @@
+2026-12-07 10:25:01 WARNING [report-exporter] Resident set size reached 1.92 GB / 2.00 GB limit
+2026-12-07 10:25:04 CRITICAL [kernel] Out of memory: Killed process 4211 (python) total-vm:2412000kB, anon-rss:1980000kB
+2026-12-07 10:25:05 ERROR [report-exporter] MemoryError: Cannot allocate memory while buffering export batch

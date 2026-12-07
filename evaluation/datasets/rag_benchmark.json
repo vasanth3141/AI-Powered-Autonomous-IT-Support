@@ -1,0 +1,96 @@
+{
+  "metadata": {
+    "name": "rag_benchmark_v1",
+    "description": "Troubleshooting Q&A pairs mapped to seed runbooks plus unanswerable hallucination traps.",
+    "knowledge_base_files": [
+      "mysql_runbook.md",
+      "http_5xx_playbook.md",
+      "python_oom_diagnostics.txt"
+    ],
+    "known_biases": "Small curated corpus of 3 runbooks; does not test large-scale multi-thousand-chunk distractor interference."
+  },
+  "answerable": [
+    {
+      "id": "rag_01",
+      "query": "What commands check MySQL or PostgreSQL daemon status and listening ports?",
+      "expected_documents": ["mysql_runbook.md"],
+      "expected_keywords": ["systemctl status mysql", "pg_isready", "3306", "5432"]
+    },
+    {
+      "id": "rag_02",
+      "query": "What should we check before restarting the primary database during crash recovery?",
+      "expected_documents": ["mysql_runbook.md"],
+      "expected_keywords": ["disk space", "df -h", "restart"]
+    },
+    {
+      "id": "rag_03",
+      "query": "How do we inspect idle connections when max_connections is saturated?",
+      "expected_documents": ["mysql_runbook.md"],
+      "expected_keywords": ["SHOW PROCESSLIST", "pg_stat_activity", "max_connections"]
+    },
+    {
+      "id": "rag_04",
+      "query": "What causes OperationalError 2003 or ECONNREFUSED on port 3306?",
+      "expected_documents": ["mysql_runbook.md"],
+      "expected_keywords": ["3306", "readiness", "connection pool"]
+    },
+    {
+      "id": "rag_05",
+      "query": "What is the difference between HTTP 500 Internal Server Error and 502 Bad Gateway?",
+      "expected_documents": ["http_5xx_playbook.md"],
+      "expected_keywords": ["500", "502", "worker", "request_id"]
+    },
+    {
+      "id": "rag_06",
+      "query": "What timeout range commonly causes 504 Gateway Timeout?",
+      "expected_documents": ["http_5xx_playbook.md"],
+      "expected_keywords": ["504", "15s", "60s", "proxy"]
+    },
+    {
+      "id": "rag_07",
+      "query": "Which health endpoints should be checked during HTTP 5xx incidents?",
+      "expected_documents": ["http_5xx_playbook.md"],
+      "expected_keywords": ["/api/v1/health", "/readyz"]
+    },
+    {
+      "id": "rag_08",
+      "query": "How do you diagnose a Python ModuleNotFoundError or ImportError?",
+      "expected_documents": ["python_oom_diagnostics.txt"],
+      "expected_keywords": ["virtual environment", "PYTHONPATH", "pip list"]
+    },
+    {
+      "id": "rag_09",
+      "query": "What command checks Linux kernel Out-Of-Memory OOM kill events?",
+      "expected_documents": ["python_oom_diagnostics.txt"],
+      "expected_keywords": ["dmesg", "oom", "OOMKilled"]
+    },
+    {
+      "id": "rag_10",
+      "query": "How should multi-gigabyte exports be handled to prevent MemoryError?",
+      "expected_documents": ["python_oom_diagnostics.txt"],
+      "expected_keywords": ["streaming", "chunked", "memory"]
+    }
+  ],
+  "unanswerable": [
+    {
+      "id": "unans_01",
+      "query": "What is the BGP autonomous system number for our Cisco edge router?"
+    },
+    {
+      "id": "unans_02",
+      "query": "How do we rotate the AWS KMS envelope key for S3 glacier vault backups?"
+    },
+    {
+      "id": "unans_03",
+      "query": "What is the Kafka consumer group offset retention period in production?"
+    },
+    {
+      "id": "unans_04",
+      "query": "Which Solaris ZFS kernel tunable fixes NFSv4 mount stalls?"
+    },
+    {
+      "id": "unans_05",
+      "query": "What is the SLA penalty fee for P1 outages in the Acme enterprise contract?"
+    }
+  ]
+}

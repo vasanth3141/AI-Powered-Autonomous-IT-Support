@@ -1,0 +1,3 @@
+2026-12-07 10:30:01 WARNING [auth-svc] Authentication failed for user alice.ops@example.com with header Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.dGVzdHNpZ25hdHVyZQ
+2026-12-07 10:30:02 ERROR [auth-svc] HTTP 401 Unauthorized: JWT signature has expired for client=mobile-app
+2026-12-07 10:30:03 ERROR [auth-svc] Access denied for user svc_ingest (password=demo-only-placeholder-secret)
