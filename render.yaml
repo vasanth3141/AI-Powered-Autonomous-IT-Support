@@ -40,6 +40,6 @@ services:
         fromService:
           type: web
           name: itsupport-api
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: API_REQUEST_TIMEOUT
         value: "60"

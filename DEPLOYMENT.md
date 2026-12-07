@@ -40,7 +40,7 @@ Per project policy, no live demo URL is promised until limits are tested on the 
 | **Hugging Face Spaces** | Free tier limited to Static HTML or 2 ZeroGPU Gradio Spaces | Custom Docker / Streamlit Spaces generally require PRO | Not on free tier | Not recommended for multi-container FastAPI + Streamlit + Postgres. |
 
 ### Recommended Free Deployment Architecture (Render + Neon)
-This repo includes a [`render.yaml`](render.yaml) Blueprint that deploys **both** `itsupport-api` (FastAPI) and `itsupport-ui` (Streamlit) on Render Free Tier, connected over Render's internal network (`hostport`), paired with **Neon** free PostgreSQL:
+This repo includes a [`render.yaml`](render.yaml) Blueprint that deploys **both** `itsupport-api` (FastAPI) and `itsupport-ui` (Streamlit) on Render Free Tier, wired via `itsupport-api`'s public `RENDER_EXTERNAL_URL` (required on Render free tier because private `hostport` networking is disabled on free web services), paired with **Neon** free PostgreSQL:
 
 1. **Create a free Neon PostgreSQL database** at [neon.tech](https://neon.tech):
    - Create a project -> click **Connect** -> copy the **Connection string** (starts with `postgresql://...`).

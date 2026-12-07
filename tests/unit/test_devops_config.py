@@ -48,3 +48,4 @@ def test_render_blueprint_valid_and_wires_backend_to_frontend() -> None:
     assert "alembic upgrade head" in services["itsupport-api"]["startCommand"]
     ui_env = {item["key"]: item for item in services["itsupport-ui"]["envVars"]}
     assert ui_env["API_BASE_URL"]["fromService"]["name"] == "itsupport-api"
+    assert ui_env["API_BASE_URL"]["fromService"]["envVarKey"] == "RENDER_EXTERNAL_URL"
