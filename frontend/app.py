@@ -55,12 +55,13 @@ with st.sidebar:
         )
         login_pw = st.text_input(
             "Password",
-            value="DevPass123!",
+            value="",
+            placeholder="Enter role password",
             type="password",
             key="login_pw_input",
-            help="Default local dev password is DevPass123! (unless overridden via AUTH_DEV_PASSWORD in .env).",
+            help="Enter the password configured via AUTH_DEV_PASSWORD or role environment variables.",
         )
-        st.caption("Default password: `DevPass123!` (clear if browser autofilled).")
+        st.caption("Sign in with your configured RBAC password.")
         if st.button("Sign in", type="primary", icon=":material/login:", width="stretch"):
             try:
                 token_data = api_client.login(login_user, login_pw)
