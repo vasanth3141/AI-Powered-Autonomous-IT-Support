@@ -8,7 +8,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.database.session import build_engine, init_db
 from backend.llm.base import LLMProvider, LLMUsage
 from backend.rag.embeddings import DeterministicMockEmbedder
-from backend.rag.loader import DocumentValidationError, sanitize_filename, validate_document_upload
+from backend.rag.loader import (
+    DocumentValidationError,
+    sanitize_filename,
+    validate_document_upload,
+)
 from backend.rag.rag_engine import RAGEngine
 from backend.rag.security import (
     detect_prompt_injection,

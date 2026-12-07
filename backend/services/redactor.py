@@ -16,19 +16,19 @@ class _RedactionRule:
 _REDACTION_RULES: tuple[_RedactionRule, ...] = (
     _RedactionRule(
         label="jwt_or_bearer_token",
-        pattern=re.compile(r"(Bearer\s+)[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+", re.I),
+        pattern=re.compile(r"(Bearer\s+)[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+", re.IGNORECASE),
         replacement=r"\1[REDACTED_JWT]",
     ),
     _RedactionRule(
         label="bearer_token",
-        pattern=re.compile(r"(Bearer\s+)[A-Za-z0-9\-_.~+/=]{12,}", re.I),
+        pattern=re.compile(r"(Bearer\s+)[A-Za-z0-9\-_.~+/=]{12,}", re.IGNORECASE),
         replacement=r"\1[REDACTED_TOKEN]",
     ),
     _RedactionRule(
         label="dsn_credentials",
         pattern=re.compile(
             r"((?:postgres(?:ql)?|mysql(?:\+\w+)?|mongodb(?:\+srv)?|redis|amqp)://[^:\s/@]+:)([^@\s]+)(@)",
-            re.I,
+            re.IGNORECASE,
         ),
         replacement=r"\1[REDACTED_PASSWORD]\3",
     ),
@@ -41,7 +41,7 @@ _REDACTION_RULES: tuple[_RedactionRule, ...] = (
         label="kv_secret",
         pattern=re.compile(
             r"(\b(?:password|passwd|pwd|secret|api_key|apikey|access_token|refresh_token|auth_token|private_key)\b\s*[:=]\s*['\"]?)([^'\",\s;}\]]+)",
-            re.I,
+            re.IGNORECASE,
         ),
         replacement=r"\1[REDACTED]",
     ),

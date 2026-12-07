@@ -3,8 +3,9 @@
 import logging
 import os
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
+from typing import Annotated
 
 import bcrypt
 import jwt
@@ -68,7 +69,7 @@ def authenticate_user(
 def create_access_token(user: UserIdentity, settings: Settings | None = None) -> str:
     """Issue a signed HS256 JWT containing sub and role claims."""
     cfg = settings or get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {
         "sub": user.username,
         "role": user.role,
@@ -102,8 +103,8 @@ def decode_access_token(token: str, settings: Settings | None = None) -> UserIde
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
-    settings: Settings = Depends(get_settings),
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> UserIdentity:
     """FastAPI dependency requiring a valid Bearer JWT."""
     if credentials is None or credentials.scheme.lower() != "bearer":
@@ -117,7 +118,7 @@ def get_current_user(
 def require_role(*allowed_roles: RoleName) -> Callable[[UserIdentity], UserIdentity]:
     """Return a dependency enforcing that the caller holds one of allowed_roles."""
 
-    def _role_guard(user: UserIdentity = Depends(get_current_user)) -> UserIdentity:
+    def _role_guard(user: Annotated[UserIdentity, Depends(get_current_user)]) -> UserIdentity:
         if user.role not in allowed_roles:
             logger.warning(
                 "auth_rbac_denied username=%s role=%s required=%s",

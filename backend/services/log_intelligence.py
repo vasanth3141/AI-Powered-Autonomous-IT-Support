@@ -15,8 +15,8 @@ from backend.services.classifier import HybridLogClassifier, LogClassifier
 from backend.services.log_parser import LogParserRegistry
 from backend.services.redactor import LogRedactor
 
-_UUID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)
-_HEX_RE = re.compile(r"\b0x[0-9a-f]+\b", re.I)
+_UUID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE)
+_HEX_RE = re.compile(r"\b0x[0-9a-f]+\b", re.IGNORECASE)
 _IP_PORT_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
 _NUM_RE = re.compile(r"\b\d+\b")
 _WS_RE = re.compile(r"\s+")
@@ -96,7 +96,7 @@ class LogIntelligenceEngine:
                     sample_message=rep.message[:240],
                 )
             )
-            group_hash = hashlib.sha1(f"{cls.category}:{sig}".encode("utf-8")).hexdigest()[:12]
+            group_hash = hashlib.sha256(f"{cls.category}:{sig}".encode()).hexdigest()[:12]
             groups.append(
                 LogGroup(
                     group_id=f"grp-{group_hash}",

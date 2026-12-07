@@ -15,7 +15,11 @@ from backend.rag.rag_engine import RAGEngine
 from backend.rag.vector_store import ChromaVectorStore
 from backend.schemas.incident import AnalyzeIncidentRequest
 from backend.schemas.workflow import VerificationResult
-from backend.services.approval_service import ApprovalError, approve_action, reject_action
+from backend.services.approval_service import (
+    ApprovalError,
+    approve_action,
+    reject_action,
+)
 
 
 class _VerificationFailLLM(LLMProvider):

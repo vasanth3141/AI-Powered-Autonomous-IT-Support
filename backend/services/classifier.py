@@ -34,7 +34,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
         pattern=re.compile(
             r"(out of memory|oom-killer|memoryerror|cannot allocate memory|killed process|"
             r"cpu throttling|high cpu usage.*9\d%)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     _ClassificationRule(
@@ -46,7 +46,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
             r"(can't connect to mysql|connection refused.*(?:3306|5432|mysql|postgres)|"
             r"operationalerror.*connect|econnrefused.*(?:3306|5432)|too many connections|"
             r"could not connect to server.*(?:5432|postgres)|password authentication failed for user)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     _ClassificationRule(
@@ -57,7 +57,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
         pattern=re.compile(
             r"(lock wait timeout|statement timeout|query.*timed out|deadlock found|"
             r"canceling statement due to statement timeout|lost connection to mysql server during query)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     _ClassificationRule(
@@ -68,7 +68,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
         pattern=re.compile(
             r"(traceback \(most recent call last\)|importerror|modulenotfounderror|"
             r"attributeerror|keyerror|typeerror|valueerror|zerodivisionerror|runtimeerror)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     _ClassificationRule(
@@ -79,7 +79,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
         pattern=re.compile(
             r"(authentication failed|login failed|invalid credentials|access denied for user|"
             r"invalid token|jwt expired|signature has expired|unauthorized|\b401\b|\b403\b|forbidden)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     _ClassificationRule(
@@ -90,7 +90,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
         pattern=re.compile(
             r"(service unavailable|\b503\b|upstream host.*unreachable|no live upstreams|"
             r"health check failed|node notready|crashloopbackoff)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     _ClassificationRule(
@@ -101,7 +101,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
         pattern=re.compile(
             r"(readtimeout|connecttimeout|connection timed out|gateway timeout|\b504\b|"
             r"econnreset|socket hang up|name or service not known|dns.*failed)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     _ClassificationRule(
@@ -109,14 +109,14 @@ _RULES: tuple[_ClassificationRule, ...] = (
         category="http_5xx",
         severity="high",
         confidence=0.88,
-        pattern=re.compile(r"(\b50[0-4]\b|internal server error|bad gateway)", re.I),
+        pattern=re.compile(r"(\b50[0-4]\b|internal server error|bad gateway)", re.IGNORECASE),
     ),
     _ClassificationRule(
         name="http_4xx",
         category="http_4xx",
         severity="medium",
         confidence=0.84,
-        pattern=re.compile(r"(\b404\b|not found|\b400\b|bad request|\b422\b|\b429\b|too many requests)", re.I),
+        pattern=re.compile(r"(\b404\b|not found|\b400\b|bad request|\b422\b|\b429\b|too many requests)", re.IGNORECASE),
     ),
     _ClassificationRule(
         name="config_error",
@@ -126,7 +126,7 @@ _RULES: tuple[_ClassificationRule, ...] = (
         pattern=re.compile(
             r"(missing.*env|environment variable.*not set|configuration error|"
             r"invalid yaml|validationerror|key .* not configured)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
 )

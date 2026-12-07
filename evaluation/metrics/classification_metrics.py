@@ -1,6 +1,5 @@
 """Classification metrics: accuracy, macro precision/recall/F1, and confusion matrix."""
 
-from collections import defaultdict
 from typing import Any
 
 
@@ -65,5 +64,5 @@ def percentile_ms(values: list[float], pct: float) -> float:
     if not values:
         return 0.0
     ordered = sorted(values)
-    idx = min(len(ordered) - 1, max(0, int(round((pct / 100.0) * (len(ordered) - 1)))))
+    idx = min(len(ordered) - 1, max(0, round((pct / 100.0) * (len(ordered) - 1))))
     return round(ordered[idx], 2)

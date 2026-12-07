@@ -4,7 +4,6 @@ import uuid
 from typing import Any
 
 import streamlit as st
-
 from components import api_client
 
 st.title("AI Operations Assistant", icon=":material/smart_toy:", anchor=False)
@@ -14,7 +13,7 @@ st.caption(
 
 try:
     inc_items = api_client.fetch_incidents(limit=25).get("items", [])
-except Exception:
+except api_client.API_ERRORS:
     inc_items = []
 
 inc_options = ["(None)"] + [i["incident_id"] for i in inc_items]
@@ -84,5 +83,5 @@ if prompt:
                     "citations": citations,
                 }
             )
-        except Exception as exc:
+        except api_client.API_ERRORS as exc:
             st.error(f"Streaming assistant query failed: {exc}")

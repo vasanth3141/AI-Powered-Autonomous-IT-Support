@@ -1,7 +1,7 @@
 """Background job creation, execution, and polling service."""
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
@@ -53,17 +53,17 @@ def execute_analysis_job(
             job.status = "completed"
             job.incident_id = result.incident_id
             job.result_payload = result.model_dump(mode="json")
-            job.completed_at = datetime.now(timezone.utc)
+            job.completed_at = datetime.now(UTC)
             db.commit()
             logger.info("Completed background job_id=%s incident_id=%s", job_id, result.incident_id)
-        except Exception as exc:
+        except Exception:
             db.rollback()
-            logger.exception("Background job_id=%s failed: %s", job_id, exc)
+            logger.exception("Background job_id=%s failed", job_id)
             failed_job = db.scalar(select(AnalysisJob).where(AnalysisJob.job_id == job_id))
             if failed_job is not None:
                 failed_job.status = "failed"
                 failed_job.error_message = "Analysis job failed. Check server logs for details."
-                failed_job.completed_at = datetime.now(timezone.utc)
+                failed_job.completed_at = datetime.now(UTC)
                 db.commit()
 
 

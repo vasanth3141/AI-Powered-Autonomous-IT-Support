@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-
 from components import api_client, charts
 
 st.title("Agent Workflow & Evaluation Metrics", icon=":material/account_tree:", anchor=False)
@@ -15,7 +14,7 @@ tab_wf, tab_eval = st.tabs(["9-Node LangGraph Trace", "Evaluation Metrics"])
 with tab_wf:
     try:
         items = api_client.fetch_incidents(limit=25).get("items", [])
-    except Exception as exc:
+    except api_client.API_ERRORS as exc:
         st.error(f"Failed to load incidents: {exc}")
         items = []
 

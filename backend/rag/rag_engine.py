@@ -2,7 +2,7 @@
 
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -42,7 +42,7 @@ class RAGEngine:
         """Validate, extract, chunk, embed, and store a document (supports create or update)."""
         safe_name, doc_type = validate_document_upload(filename, content)
         sections = extract_sections(content, doc_type)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         existing: KnowledgeDocument | None = None
         if document_id:

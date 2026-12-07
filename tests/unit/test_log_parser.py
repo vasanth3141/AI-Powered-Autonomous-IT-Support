@@ -1,6 +1,6 @@
 """Unit tests for pluggable log parsers and LogParserRegistry."""
 
-from datetime import timezone
+from datetime import UTC
 
 from backend.schemas.incident import ParsedLogEntry
 from backend.services.log_parser import (
@@ -23,7 +23,7 @@ def test_parse_timestamped_lines_and_clf_utc() -> None:
 
     assert len(entries) == 2
     assert entries[0].timestamp is not None
-    assert entries[0].timestamp.tzinfo == timezone.utc
+    assert entries[0].timestamp.tzinfo == UTC
     assert entries[0].level == "ERROR"
     assert entries[0].source == "orders-api"
     assert "Connection refused" in entries[0].message
@@ -32,7 +32,7 @@ def test_parse_timestamped_lines_and_clf_utc() -> None:
     clf_dt = normalize_timestamp("07/Dec/2026:10:14:22 +0200")
     assert clf_dt is not None
     assert clf_dt.hour == 8
-    assert clf_dt.tzinfo == timezone.utc
+    assert clf_dt.tzinfo == UTC
 
 
 def test_parse_unstructured_and_blank_lines() -> None:

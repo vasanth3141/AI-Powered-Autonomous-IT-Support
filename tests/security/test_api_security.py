@@ -1,7 +1,7 @@
 """Security tests for JWT tampering, expired tokens, payload limits, and safe error handling."""
 
 from collections.abc import Generator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import jwt
@@ -56,7 +56,7 @@ def test_tampered_and_expired_jwt_rejected(sec_client: TestClient) -> None:
         {
             "sub": "approver",
             "role": "approver",
-            "exp": int((datetime.now(timezone.utc) - timedelta(minutes=5)).timestamp()),
+            "exp": int((datetime.now(UTC) - timedelta(minutes=5)).timestamp()),
         },
         settings.jwt_secret_key,
         algorithm=settings.jwt_algorithm,
@@ -70,7 +70,7 @@ def test_tampered_and_expired_jwt_rejected(sec_client: TestClient) -> None:
         {
             "sub": "attacker",
             "role": "approver",
-            "exp": int((datetime.now(timezone.utc) + timedelta(minutes=30)).timestamp()),
+            "exp": int((datetime.now(UTC) + timedelta(minutes=30)).timestamp()),
         },
         "wrong-signing-secret-for-tamper-test-32bytes",
         algorithm=settings.jwt_algorithm,

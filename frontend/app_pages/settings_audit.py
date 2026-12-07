@@ -2,7 +2,6 @@
 
 import pandas as pd
 import streamlit as st
-
 from components import api_client
 
 st.title("Settings & Audit Log", icon=":material/admin_panel_settings:", anchor=False)
@@ -45,5 +44,5 @@ else:
                 width="stretch",
                 alt="Persistent audit log events for auth, uploads, status changes, and approvals",
             )
-    except Exception as exc:
+    except api_client.API_ERRORS as exc:
         st.error(f"Failed to load audit logs: {exc}")

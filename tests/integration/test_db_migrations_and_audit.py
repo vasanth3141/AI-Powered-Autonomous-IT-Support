@@ -1,14 +1,14 @@
 """Integration tests for Alembic migrations, DB CRUD, pagination, filtering, and AuditLog."""
 
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from alembic import command
 from alembic.config import Config
 from sqlalchemy import inspect
 from sqlalchemy.orm import Session, sessionmaker
 
+from alembic import command
 from backend.database.models import Incident
 from backend.database.session import build_engine, normalize_database_url
 from backend.services.audit_service import list_audit_logs, record_audit_event
@@ -65,7 +65,7 @@ def test_pagination_date_filtering_audit_and_rollback(tmp_path: Path) -> None:
 
     try:
         with SessionLocal() as db:
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             for idx in range(5):
                 db.add(
                     Incident(

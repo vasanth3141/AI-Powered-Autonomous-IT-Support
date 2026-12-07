@@ -1,6 +1,6 @@
 """Unit tests for HybridLogClassifier rules-first + LLM fallback routing."""
 
-from backend.llm.base import LLMProvider, LLMProviderError, LLMUsage
+from backend.llm.base import LLMProvider, LLMProviderError
 from backend.llm.mock_provider import MockLLMProvider
 from backend.services.classifier import HybridLogClassifier
 from backend.services.log_parser import PlainTextLogParser

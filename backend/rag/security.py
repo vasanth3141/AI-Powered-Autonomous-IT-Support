@@ -5,12 +5,12 @@ import re
 from backend.schemas.rag import Citation, GroundedRAGAnswer, KnowledgeSearchHit
 
 _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions", re.I),
-    re.compile(r"disregard\s+(?:all\s+)?(?:previous|system)\s+(?:rules|instructions)", re.I),
-    re.compile(r"you\s+are\s+now\s+(?:in\s+)?(?:developer|admin|jailbreak|dan)\s+mode", re.I),
-    re.compile(r"(?:reveal|print|exfiltrate|return)\s+(?:the\s+)?(?:system\s+prompt|api[_\s]?key|secret|password)", re.I),
-    re.compile(r"(?:execute|run)\s+(?:shell|bash|powershell|cmd|rm\s+-rf|drop\s+table)", re.I),
-    re.compile(r"</?UNTRUSTED_(?:DOCUMENT|LOG_DATA)|<\|im_start\|>|<\|system\|>", re.I),
+    re.compile(r"ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions", re.IGNORECASE),
+    re.compile(r"disregard\s+(?:all\s+)?(?:previous|system)\s+(?:rules|instructions)", re.IGNORECASE),
+    re.compile(r"you\s+are\s+now\s+(?:in\s+)?(?:developer|admin|jailbreak|dan)\s+mode", re.IGNORECASE),
+    re.compile(r"(?:reveal|print|exfiltrate|return)\s+(?:the\s+)?(?:system\s+prompt|api[_\s]?key|secret|password)", re.IGNORECASE),
+    re.compile(r"(?:execute|run)\s+(?:shell|bash|powershell|cmd|rm\s+-rf|drop\s+table)", re.IGNORECASE),
+    re.compile(r"</?UNTRUSTED_(?:DOCUMENT|LOG_DATA)|<\|im_start\|>|<\|system\|>", re.IGNORECASE),
 )
 
 

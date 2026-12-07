@@ -1,7 +1,7 @@
 """Database-computed KPI metrics and distributions for the Incident Command Center."""
 
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -27,7 +27,7 @@ def compute_dashboard_metrics(
     stmt = select(Incident).options(selectinload(Incident.analyses)).order_by(Incident.created_at.desc())
     delta = _WINDOW_DELTAS.get(window)
     if delta is not None:
-        cutoff = datetime.now(timezone.utc) - delta
+        cutoff = datetime.now(UTC) - delta
         stmt = stmt.where(Incident.created_at >= cutoff)
     if source and source != "all":
         stmt = stmt.where(Incident.source == source)

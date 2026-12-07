@@ -4,6 +4,7 @@ import logging
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import (
     APIRouter,
@@ -61,9 +62,11 @@ from backend.services.approval_service import (
     list_approvals,
     reject_action,
 )
-from backend.services.assistant_service import chat_with_assistant, stream_assistant_chat
+from backend.services.assistant_service import (
+    chat_with_assistant,
+    stream_assistant_chat,
+)
 from backend.services.audit_service import list_audit_logs, record_audit_event
-from backend.services.metrics_service import compute_dashboard_metrics
 from backend.services.incident_service import (
     get_incident_detail,
     list_incidents,
@@ -74,6 +77,7 @@ from backend.services.job_service import (
     execute_analysis_job,
     get_job_status,
 )
+from backend.services.metrics_service import compute_dashboard_metrics
 from config.settings import Settings, get_settings
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
@@ -83,7 +87,7 @@ _LOG_UPLOAD_MAX_BYTES = 5 * 1024 * 1024  # 5 MB
 _ALLOWED_LOG_EXTENSIONS = {".log", ".txt", ".json"}
 
 
-def get_configured_llm(settings: Settings = Depends(get_settings)) -> LLMProvider:
+def get_configured_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LLMProvider:
     """Resolve the active LLMProvider from configuration."""
     return get_llm_provider(settings)
 
@@ -95,16 +99,26 @@ def _cached_vector_store(persist_dir: str, embedding_provider_name: str) -> Chro
     return ChromaVectorStore(persist_dir=persist_dir, embedder=embedder)
 
 
-def get_rag_engine(settings: Settings = Depends(get_settings)) -> RAGEngine:
+def get_rag_engine(settings: Annotated[Settings, Depends(get_settings)]) -> RAGEngine:
     """Resolve the singleton RAGEngine backed by persistent ChromaDB."""
     store = _cached_vector_store(settings.chroma_persist_dir, settings.embedding_provider)
     return RAGEngine(vector_store=store)
 
 
+DbSession = Annotated[Session, Depends(get_db)]
+AppSettings = Annotated[Settings, Depends(get_settings)]
+SessionFactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
+LLMDep = Annotated[LLMProvider, Depends(get_configured_llm)]
+RAGDep = Annotated[RAGEngine, Depends(get_rag_engine)]
+ViewerOrAbove = Annotated[UserIdentity, Depends(require_role("viewer", "analyst", "approver"))]
+AnalystOrApprover = Annotated[UserIdentity, Depends(require_role("analyst", "approver"))]
+ApproverOnly = Annotated[UserIdentity, Depends(require_role("approver"))]
+
+
 @router.get("/health", response_model=HealthResponse)
 def health_check(
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    db: DbSession,
+    settings: AppSettings,
 ) -> HealthResponse:
     """Verify API and database connectivity."""
     db.execute(text("SELECT 1"))
@@ -121,8 +135,8 @@ def health_check(
 def login(
     request: Request,
     payload: LoginRequest,
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    db: DbSession,
+    settings: AppSettings,
 ) -> TokenResponse:
     """Authenticate user credentials and issue a role-scoped JWT Bearer token."""
     user = authenticate_user(payload.username, payload.password, settings=settings)
@@ -164,11 +178,11 @@ def analyze_incident(
     request: Request,
     payload: AnalyzeIncidentRequest,
     background_tasks: BackgroundTasks,
-    user: UserIdentity = Depends(require_role("analyst", "approver")),
-    db: Session = Depends(get_db),
-    session_factory: sessionmaker[Session] = Depends(get_session_factory),
-    llm_provider: LLMProvider = Depends(get_configured_llm),
-    rag_engine: RAGEngine = Depends(get_rag_engine),
+    user: AnalystOrApprover,
+    db: DbSession,
+    session_factory: SessionFactoryDep,
+    llm_provider: LLMDep,
+    rag_engine: RAGDep,
 ) -> JobCreatedResponse:
     """Queue an incident analysis job and return a job_id for polling."""
     job = create_analysis_job(db, created_by=user.username)
@@ -200,14 +214,14 @@ def analyze_incident(
 async def upload_incident_log_file(
     request: Request,
     background_tasks: BackgroundTasks,
-    file: UploadFile = File(...),
-    source: str = Form(default="file-upload"),
-    title: str | None = Form(default=None),
-    user: UserIdentity = Depends(require_role("analyst", "approver")),
-    db: Session = Depends(get_db),
-    session_factory: sessionmaker[Session] = Depends(get_session_factory),
-    llm_provider: LLMProvider = Depends(get_configured_llm),
-    rag_engine: RAGEngine = Depends(get_rag_engine),
+    file: Annotated[UploadFile, File()],
+    user: AnalystOrApprover,
+    db: DbSession,
+    session_factory: SessionFactoryDep,
+    llm_provider: LLMDep,
+    rag_engine: RAGDep,
+    source: Annotated[str, Form()] = "file-upload",
+    title: Annotated[str | None, Form()] = None,
 ) -> JobCreatedResponse:
     """Upload a .log/.txt/.json file and queue async incident analysis."""
     filename = file.filename or "upload.log"
@@ -256,8 +270,8 @@ async def upload_incident_log_file(
 @router.get("/jobs/{job_id}", response_model=JobStatusResponse)
 def poll_job_status(
     job_id: str,
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
+    _user: ViewerOrAbove,
+    db: DbSession,
 ) -> JobStatusResponse:
     """Poll status and result for a queued/completed incident analysis job."""
     job = get_job_status(db, job_id)
@@ -268,16 +282,16 @@ def poll_job_status(
 
 @router.get("/incidents", response_model=IncidentListResponse)
 def get_incidents(
-    limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
-    status_filter: str | None = Query(default=None, alias="status"),
-    severity: str | None = Query(default=None),
-    category: str | None = Query(default=None),
-    source: str | None = Query(default=None),
-    start_date: datetime | None = Query(default=None),
-    end_date: datetime | None = Query(default=None),
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
+    _user: ViewerOrAbove,
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    status_filter: Annotated[str | None, Query(alias="status")] = None,
+    severity: Annotated[str | None, Query()] = None,
+    category: Annotated[str | None, Query()] = None,
+    source: Annotated[str | None, Query()] = None,
+    start_date: Annotated[datetime | None, Query()] = None,
+    end_date: Annotated[datetime | None, Query()] = None,
 ) -> IncidentListResponse:
     """List persisted incidents with pagination and filtering."""
     return list_incidents(
@@ -296,8 +310,8 @@ def get_incidents(
 @router.get("/incidents/{incident_id}", response_model=IncidentDetailResponse)
 def get_incident(
     incident_id: str,
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
+    _user: ViewerOrAbove,
+    db: DbSession,
 ) -> IncidentDetailResponse:
     """Retrieve full details for a single incident."""
     detail = get_incident_detail(db, incident_id)
@@ -310,8 +324,8 @@ def get_incident(
 def patch_incident_status(
     incident_id: str,
     payload: IncidentStatusUpdateRequest,
-    user: UserIdentity = Depends(require_role("analyst", "approver")),
-    db: Session = Depends(get_db),
+    user: AnalystOrApprover,
+    db: DbSession,
 ) -> IncidentSummary:
     """Update incident workflow status."""
     updated = update_incident_status(db, incident_id, payload.status)
@@ -341,10 +355,10 @@ def patch_incident_status(
 @limiter.limit("20/minute")
 async def upload_knowledge_document(
     request: Request,
-    file: UploadFile = File(...),
-    user: UserIdentity = Depends(require_role("analyst", "approver")),
-    db: Session = Depends(get_db),
-    rag: RAGEngine = Depends(get_rag_engine),
+    file: Annotated[UploadFile, File()],
+    user: AnalystOrApprover,
+    db: DbSession,
+    rag: RAGDep,
 ) -> KnowledgeDocumentResponse:
     """Upload and index a PDF, TXT, or MD troubleshooting document."""
     content = await file.read()
@@ -374,9 +388,9 @@ async def upload_knowledge_document(
 
 @router.get("/knowledge", response_model=KnowledgeDocumentListResponse)
 def list_knowledge_documents(
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
-    rag: RAGEngine = Depends(get_rag_engine),
+    _user: ViewerOrAbove,
+    db: DbSession,
+    rag: RAGDep,
 ) -> KnowledgeDocumentListResponse:
     """List ingested knowledge base documents."""
     return rag.list_documents(db=db)
@@ -385,9 +399,9 @@ def list_knowledge_documents(
 @router.delete("/knowledge/{document_id}", status_code=status.HTTP_200_OK)
 def delete_knowledge_document(
     document_id: str,
-    user: UserIdentity = Depends(require_role("analyst", "approver")),
-    db: Session = Depends(get_db),
-    rag: RAGEngine = Depends(get_rag_engine),
+    user: AnalystOrApprover,
+    db: DbSession,
+    rag: RAGDep,
 ) -> dict[str, str]:
     """Delete a knowledge base document and remove its vectors from ChromaDB."""
     deleted = rag.delete_document(db=db, document_id=document_id)
@@ -407,8 +421,8 @@ def delete_knowledge_document(
 @router.post("/knowledge/search", response_model=KnowledgeSearchResponse)
 def search_knowledge_base(
     payload: KnowledgeSearchRequest,
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    rag: RAGEngine = Depends(get_rag_engine),
+    _user: ViewerOrAbove,
+    rag: RAGDep,
 ) -> KnowledgeSearchResponse:
     """Run semantic search over indexed troubleshooting runbooks."""
     return rag.search(payload)
@@ -417,9 +431,9 @@ def search_knowledge_base(
 @router.post("/knowledge/answer", response_model=GroundedRAGAnswer)
 def answer_with_knowledge(
     payload: KnowledgeSearchRequest,
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    rag: RAGEngine = Depends(get_rag_engine),
-    llm_provider: LLMProvider = Depends(get_configured_llm),
+    _user: ViewerOrAbove,
+    rag: RAGDep,
+    llm_provider: LLMDep,
 ) -> GroundedRAGAnswer:
     """Answer a troubleshooting question strictly from retrieved chunks with verified citations."""
     return rag.answer_query(
@@ -436,10 +450,10 @@ def answer_with_knowledge(
 def assistant_chat(
     request: Request,
     payload: AssistantChatRequest,
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
-    llm_provider: LLMProvider = Depends(get_configured_llm),
-    rag: RAGEngine = Depends(get_rag_engine),
+    _user: ViewerOrAbove,
+    db: DbSession,
+    llm_provider: LLMDep,
+    rag: RAGDep,
 ) -> AssistantChatResponse:
     """Grounded AI assistant chat combining optional incident context and RAG knowledge."""
     return chat_with_assistant(
@@ -455,10 +469,10 @@ def assistant_chat(
 def assistant_chat_stream(
     request: Request,
     payload: AssistantChatRequest,
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
-    llm_provider: LLMProvider = Depends(get_configured_llm),
-    rag: RAGEngine = Depends(get_rag_engine),
+    _user: ViewerOrAbove,
+    db: DbSession,
+    llm_provider: LLMDep,
+    rag: RAGDep,
 ) -> StreamingResponse:
     """Stream grounded AI assistant responses over Server-Sent Events (SSE)."""
     return StreamingResponse(
@@ -475,10 +489,10 @@ def assistant_chat_stream(
 
 @router.get("/actions", response_model=list[ActionApprovalResponse])
 def get_action_approvals(
-    incident_id: str | None = Query(default=None),
-    approval_status: str | None = Query(default=None),
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
+    _user: ViewerOrAbove,
+    db: DbSession,
+    incident_id: Annotated[str | None, Query()] = None,
+    approval_status: Annotated[str | None, Query()] = None,
 ) -> list[ActionApprovalResponse]:
     """List proposed actions and their approval status."""
     return list_approvals(db=db, incident_id=incident_id, approval_status=approval_status)
@@ -487,9 +501,9 @@ def get_action_approvals(
 @router.post("/actions/{action_id}/approve", response_model=ActionApprovalResponse)
 def approve_proposed_action(
     action_id: str,
+    user: ApproverOnly,
+    db: DbSession,
     decision: ApprovalDecisionRequest | None = None,
-    user: UserIdentity = Depends(require_role("approver")),
-    db: Session = Depends(get_db),
 ) -> ActionApprovalResponse:
     """Approve a pending action (approver role required) and execute via allowlist."""
     comment = decision.comment if decision else None
@@ -519,9 +533,9 @@ def approve_proposed_action(
 @router.post("/actions/{action_id}/reject", response_model=ActionApprovalResponse)
 def reject_proposed_action(
     action_id: str,
+    user: ApproverOnly,
+    db: DbSession,
     decision: ApprovalDecisionRequest | None = None,
-    user: UserIdentity = Depends(require_role("approver")),
-    db: Session = Depends(get_db),
 ) -> ActionApprovalResponse:
     """Reject a pending action (approver role required) without execution."""
     comment = decision.comment if decision else None
@@ -550,12 +564,12 @@ def reject_proposed_action(
 
 @router.get("/audit-logs", response_model=AuditLogListResponse)
 def get_audit_logs(
-    limit: int = Query(default=50, ge=1, le=200),
-    offset: int = Query(default=0, ge=0),
-    who: str | None = Query(default=None),
-    what: str | None = Query(default=None),
-    _user: UserIdentity = Depends(require_role("analyst", "approver")),
-    db: Session = Depends(get_db),
+    _user: AnalystOrApprover,
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    who: Annotated[str | None, Query()] = None,
+    what: Annotated[str | None, Query()] = None,
 ) -> AuditLogListResponse:
     """Query persistent audit log records (analyst or approver role required)."""
     return list_audit_logs(db=db, limit=limit, offset=offset, who=who, what=what)
@@ -563,11 +577,11 @@ def get_audit_logs(
 
 @router.get("/metrics/overview", response_model=DashboardMetricsResponse)
 def get_dashboard_metrics(
-    window: str = Query(default="24h", pattern="^(1h|24h|7d|all)$"),
-    source: str | None = Query(default=None),
-    severity: str | None = Query(default=None),
-    _user: UserIdentity = Depends(require_role("viewer", "analyst", "approver")),
-    db: Session = Depends(get_db),
+    _user: ViewerOrAbove,
+    db: DbSession,
+    window: Annotated[str, Query(pattern="^(1h|24h|7d|all)$")] = "24h",
+    source: Annotated[str | None, Query()] = None,
+    severity: Annotated[str | None, Query()] = None,
 ) -> DashboardMetricsResponse:
     """Compute live database KPIs and distributions for the Streamlit Command Center."""
     return compute_dashboard_metrics(db=db, window=window, source=source, severity=severity)

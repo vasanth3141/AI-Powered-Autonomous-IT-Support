@@ -122,8 +122,7 @@ def test_gemini_provider_stream_text_and_secret_scrubbing() -> None:
         def generate_content_stream(self, **_kwargs: Any):
             if isinstance(self._item, Exception):
                 raise self._item
-            for c in self._item:
-                yield c
+            yield from self._item
 
     class _FakeClient:
         def __init__(self, item: Any) -> None:

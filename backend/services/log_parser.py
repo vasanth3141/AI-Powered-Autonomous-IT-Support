@@ -3,7 +3,7 @@
 import json
 import re
 from abc import ABC, abstractmethod
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from backend.schemas.incident import ParsedLogEntry
@@ -48,7 +48,7 @@ def normalize_timestamp(value: Any) -> datetime | None:
     if isinstance(value, (int, float)):
         ts_val = value / 1000.0 if value > 1e12 else float(value)
         try:
-            return datetime.fromtimestamp(ts_val, tz=timezone.utc)
+            return datetime.fromtimestamp(ts_val, tz=UTC)
         except (OSError, OverflowError, ValueError):
             return None
 
@@ -59,7 +59,7 @@ def normalize_timestamp(value: Any) -> datetime | None:
     # Common Log Format: 07/Dec/2026:10:14:22 +0000
     try:
         dt = datetime.strptime(text, "%d/%b/%Y:%H:%M:%S %z")
-        return dt.astimezone(timezone.utc)
+        return dt.astimezone(UTC)
     except ValueError:
         pass
 
@@ -67,8 +67,8 @@ def normalize_timestamp(value: Any) -> datetime | None:
     try:
         dt = datetime.fromisoformat(normalized)
         if dt.tzinfo is None:
-            return dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc)
+            return dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC)
     except ValueError:
         return None
 
@@ -131,7 +131,7 @@ class JsonLogParser(BaseLogParser):
         stripped = raw_logs.strip()
         if not stripped:
             return False
-        if stripped.startswith("{") or stripped.startswith("["):
+        if stripped.startswith(("{", "[")):
             try:
                 json.loads(stripped)
                 return True
@@ -344,9 +344,10 @@ class PythonTracebackParser(BaseLogParser):
                             i += 1
                             break
                         # Handle indented chained or caret lines
-                    if cur_s.startswith("During handling of the above exception") or cur_s.startswith(
-                        "The above exception was the direct cause"
-                    ):
+                    if cur_s.startswith((
+                        "During handling of the above exception",
+                        "The above exception was the direct cause",
+                    )):
                         i += 1
                         continue
                     # Stop if a new timestamped log line starts

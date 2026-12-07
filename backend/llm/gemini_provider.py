@@ -7,6 +7,7 @@ import time
 from collections.abc import Callable, Iterator
 from typing import Any, TypeVar
 
+import httpx
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types as genai_types
@@ -29,6 +30,15 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*\n?(.*?)\n?```$", re.DOTALL | re.IGNORECASE)
+_GEMINI_PROVIDER_ERRORS: tuple[type[Exception], ...] = (
+    genai_errors.APIError,
+    httpx.HTTPError,
+    OSError,
+    RuntimeError,
+    ValueError,
+    TypeError,
+    LLMProviderError,
+)
 
 
 def _strip_json_fences(raw_text: str) -> str:
@@ -135,7 +145,7 @@ class GeminiProvider(LLMProvider):
                 total_tokens = int(getattr(usage_meta, "total_token_count", 0) or (prompt_tokens + completion_tokens))
                 return raw_text, prompt_tokens, completion_tokens, total_tokens, attempt
 
-            except Exception as exc:
+            except _GEMINI_PROVIDER_ERRORS as exc:
                 last_exc = exc
                 safe_msg = sanitize_secret_text(str(exc), self._api_key)
                 retryable = (
@@ -245,7 +255,7 @@ class GeminiProvider(LLMProvider):
                 delta = getattr(chunk, "text", None)
                 if delta:
                     yield delta
-        except Exception as exc:
+        except _GEMINI_PROVIDER_ERRORS as exc:
             safe_msg = sanitize_secret_text(str(exc), self._api_key)
             if _is_rate_limit_error(exc):
                 raise LLMRateLimitError(f"Gemini rate limit exceeded during stream: {safe_msg}") from None

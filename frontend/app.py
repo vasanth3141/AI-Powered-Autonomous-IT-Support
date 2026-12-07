@@ -1,7 +1,6 @@
 """Streamlit entrypoint for the AI IT Support & Root Cause Analysis Command Center."""
 
 import streamlit as st
-
 from components import api_client
 
 st.set_page_config(
@@ -69,7 +68,7 @@ with st.sidebar:
                 st.session_state.username = token_data["username"]
                 st.session_state.role = token_data["role"]
                 st.rerun()
-            except Exception as exc:
+            except api_client.API_ERRORS as exc:
                 st.error(f"Sign-in failed: {exc}", icon=":material/error:")
 
 # Define multi-page navigation using app_pages/

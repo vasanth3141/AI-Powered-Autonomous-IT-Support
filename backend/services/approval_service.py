@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -92,7 +92,7 @@ def approve_action(
             f"Action type '{action.action_type}' is not in the execution allowlist."
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     result_text = handler(action)
     if comment:
         result_text = f"{result_text} | Approver note: {comment}"
@@ -137,7 +137,7 @@ def reject_action(
             f"Action '{action_id}' cannot be rejected because status is '{action.approval_status}'."
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     action.approval_status = "rejected"
     action.approved_by = actor
     action.approval_timestamp = now

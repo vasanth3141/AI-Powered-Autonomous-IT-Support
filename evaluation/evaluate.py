@@ -3,7 +3,7 @@
 import json
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +21,10 @@ from backend.services.classifier import HybridLogClassifier
 from backend.services.log_intelligence import LogIntelligenceEngine
 from config.settings import get_settings
 from evaluation.datasets.build_labeled_logs import generate_dataset
-from evaluation.metrics.classification_metrics import compute_classification_metrics, percentile_ms
+from evaluation.metrics.classification_metrics import (
+    compute_classification_metrics,
+    percentile_ms,
+)
 from evaluation.metrics.rag_metrics import compute_rag_retrieval_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,9 +159,10 @@ def run_evaluation() -> dict[str, Any]:
         api_errors = 0
         try:
             with TestClient(app) as client:
+                analyst_password = settings.auth_analyst_password or settings.auth_dev_password
                 tok_resp = client.post(
                     "/api/v1/auth/login",
-                    json={"username": "analyst", "password": "DevPass123!"},
+                    json={"username": "analyst", "password": analyst_password},
                 )
                 headers = {"Authorization": f"Bearer {tok_resp.json()['access_token']}"}
                 for sample in test_samples[:10]:
@@ -187,7 +191,7 @@ def run_evaluation() -> dict[str, Any]:
     }
 
     report_payload: dict[str, Any] = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "environment": {
             "llm_provider": settings.llm_provider,
             "llm_model": llm_provider.model_name,

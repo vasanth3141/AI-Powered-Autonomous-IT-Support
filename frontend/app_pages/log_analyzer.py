@@ -1,7 +1,6 @@
 """Log Analyzer page for submitting pasted logs or uploading log files."""
 
 import streamlit as st
-
 from components import api_client
 
 SAMPLE_LOGS: dict[str, str] = {
@@ -38,61 +37,59 @@ if not can_submit:
 
 col_in, col_out = st.columns([1, 1.15], gap="large")
 
-with col_in:
-    with st.container(border=True):
-        sample_choice = st.selectbox(
-            "Sample log preset",
-            options=["(Custom input)"] + list(SAMPLE_LOGS.keys()),
-        )
-        default_text = SAMPLE_LOGS.get(sample_choice, "")
+with col_in, st.container(border=True):
+    sample_choice = st.selectbox(
+        "Sample log preset",
+        options=["(Custom input)"] + list(SAMPLE_LOGS.keys()),
+    )
+    default_text = SAMPLE_LOGS.get(sample_choice, "")
 
-        uploaded_file = st.file_uploader(
-            "Upload log file",
-            type=["log", "txt", "json"],
-        )
-        source = st.text_input("Source service", value="manual")
-        title = st.text_input("Incident title (optional)", value="")
-        raw_logs = st.text_area("Raw log text", value=default_text, height=240)
+    uploaded_file = st.file_uploader(
+        "Upload log file",
+        type=["log", "txt", "json"],
+    )
+    source = st.text_input("Source service", value="manual")
+    title = st.text_input("Incident title (optional)", value="")
+    raw_logs = st.text_area("Raw log text", value=default_text, height=240)
 
-        b1, b2 = st.columns(2)
-        if b1.button(
-            "Analyze Pasted Logs",
-            type="primary",
-            disabled=(not can_submit),
-            width="stretch",
-        ):
-            if not raw_logs.strip():
-                st.warning("Provide log text before analyzing.")
-            else:
-                try:
-                    with st.spinner("Running 9-node LangGraph workflow..."):
-                        res = api_client.submit_log_analysis(
-                            raw_logs, source=source or "manual", title=title or None
-                        )
-                    st.session_state["analyzer_result"] = res
-                    st.session_state["selected_incident_id"] = res["incident_id"]
-                    st.rerun()
-                except Exception as exc:
-                    st.error(f"Analysis failed: {exc}")
+    b1, b2 = st.columns(2)
+    if b1.button(
+        "Analyze Pasted Logs",
+        type="primary",
+        disabled=(not can_submit),
+        width="stretch",
+    ):
+        if not raw_logs.strip():
+            st.warning("Provide log text before analyzing.")
+        else:
+            try:
+                with st.spinner("Running 9-node LangGraph workflow..."):
+                    res = api_client.submit_log_analysis(
+                        raw_logs, source=source or "manual", title=title or None
+                    )
+                st.session_state["analyzer_result"] = res
+                st.session_state["selected_incident_id"] = res["incident_id"]
+                st.rerun()
+            except api_client.API_ERRORS as exc:
+                st.error(f"Analysis failed: {exc}")
 
-        if b2.button(
-            "Analyze Uploaded File",
-            disabled=(not can_submit or uploaded_file is None),
-            width="stretch",
-        ):
-            if uploaded_file is not None:
-                try:
-                    with st.spinner("Uploading and analyzing file..."):
-                        res = api_client.upload_log_file(
-                            uploaded_file.name,
-                            uploaded_file.getvalue(),
-                            source=source or uploaded_file.name,
-                        )
-                    st.session_state["analyzer_result"] = res
-                    st.session_state["selected_incident_id"] = res["incident_id"]
-                    st.rerun()
-                except Exception as exc:
-                    st.error(f"Upload failed: {exc}")
+    if b2.button(
+        "Analyze Uploaded File",
+        disabled=(not can_submit or uploaded_file is None),
+        width="stretch",
+    ) and uploaded_file is not None:
+        try:
+            with st.spinner("Uploading and analyzing file..."):
+                res = api_client.upload_log_file(
+                    uploaded_file.name,
+                    uploaded_file.getvalue(),
+                    source=source or uploaded_file.name,
+                )
+            st.session_state["analyzer_result"] = res
+            st.session_state["selected_incident_id"] = res["incident_id"]
+            st.rerun()
+        except api_client.API_ERRORS as exc:
+            st.error(f"Upload failed: {exc}")
 
 with col_out:
     result = st.session_state.get("analyzer_result")

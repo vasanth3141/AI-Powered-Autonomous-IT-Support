@@ -2,7 +2,6 @@
 
 import pandas as pd
 import streamlit as st
-
 from components import api_client, charts
 
 st.title("Incidents & Root Cause View", icon=":material/troubleshoot:", anchor=False)
@@ -26,7 +25,7 @@ try:
         category=cat_filter.strip() or None,
     )
     items = listing.get("items", [])
-except Exception as exc:
+except api_client.API_ERRORS as exc:
     st.error(f"Failed to load incidents: {exc}")
     st.stop()
 
@@ -74,7 +73,7 @@ st.session_state.selected_incident_id = selected_id
 
 try:
     detail = api_client.fetch_incident_detail(selected_id)
-except Exception as exc:
+except api_client.API_ERRORS as exc:
     st.error(f"Failed to fetch incident detail: {exc}")
     st.stop()
 

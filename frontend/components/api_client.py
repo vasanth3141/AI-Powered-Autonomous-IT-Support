@@ -10,6 +10,13 @@ import httpx
 import streamlit as st
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
+API_ERRORS: tuple[type[Exception], ...] = (
+    httpx.HTTPError,
+    ValueError,
+    RuntimeError,
+    TimeoutError,
+    KeyError,
+)
 
 
 def auth_headers() -> dict[str, str]:

@@ -1,6 +1,6 @@
 """Recursive overlap text chunker preserving page/section provenance."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from backend.schemas.rag import DocumentChunk, DocumentSection
@@ -60,7 +60,7 @@ def chunk_sections(
     chunk_overlap: int = 100,
 ) -> list[DocumentChunk]:
     """Convert extracted document sections into metadata-rich DocumentChunk objects."""
-    ts_str = (upload_timestamp or datetime.now(timezone.utc)).isoformat()
+    ts_str = (upload_timestamp or datetime.now(UTC)).isoformat()
     chunks: list[DocumentChunk] = []
     chunk_idx = 0
 
