@@ -1,26 +1,127 @@
+# Dual light/dark Streamlit 1.68 theme for AI IT Support & RCA Command Center
+# Enables native Light/Dark/System appearance switching in Settings while locking rich brand tokens.
+
 [theme]
-base = "dark"
-primaryColor = "#3B82F6"
-backgroundColor = "#0B0F17"
-secondaryBackgroundColor = "#131A26"
-textColor = "#E5E7EB"
-borderColor = "#1F2937"
-codeBackgroundColor = "#111827"
-codeTextColor = "#93C5FD"
-linkColor = "#60A5FA"
-font = "sans-serif"
-codeFont = "monospace"
-baseRadius = "8px"
-buttonRadius = "8px"
-paddingTop = "1rem"
-paddingBottom = "2rem"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+codeFontSize = "13px"
+headingFontSizes = ["30px", "22px", "18px", "15px", "14px", "12px"]
+headingFontWeights = [700, 650, 600, 600, 500, 500]
+metricValueFontSize = "1.85rem"
+metricValueFontWeight = 700
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
 showWidgetBorder = true
-chartCategoricalColors = ["#3B82F6", "#EF4444", "#F59E0B", "#10B981", "#8B5CF6", "#06B6D4", "#6B7280"]
+showSidebarBorder = true
+linkUnderline = false
+paddingTop = "1.25rem"
+paddingBottom = "2.5rem"
 
 [theme.sidebar]
-backgroundColor = "#0D131F"
-secondaryBackgroundColor = "#131A26"
-textColor = "#E5E7EB"
-borderColor = "#1F2937"
-primaryColor = "#3B82F6"
-linkColor = "#60A5FA"
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+
+[theme.dark]
+primaryColor = "#4F46E5"
+backgroundColor = "#090D16"
+secondaryBackgroundColor = "#111827"
+codeBackgroundColor = "#0F172A"
+textColor = "#F1F5F9"
+linkColor = "#818CF8"
+borderColor = "#1E293B"
+codeTextColor = "#A5B4FC"
+blueColor = "#38BDF8"
+greenColor = "#34D399"
+yellowColor = "#FACC15"
+orangeColor = "#FB923C"
+redColor = "#F87171"
+violetColor = "#A78BFA"
+grayColor = "#94A3B8"
+chartCategoricalColors = [
+    "#6366F1",
+    "#10B981",
+    "#F59E0B",
+    "#EC4899",
+    "#38BDF8",
+    "#A855F7",
+    "#EF4444",
+    "#14B8A6",
+]
+chartSequentialColors = [
+    "#151936",
+    "#1E234D",
+    "#282E66",
+    "#343B80",
+    "#41499C",
+    "#4F46E5",
+    "#6366F1",
+    "#818CF8",
+    "#A5B4FC",
+    "#C7D2FE",
+]
+dataframeBorderColor = "#1E293B"
+dataframeHeaderBackgroundColor = "#0F172A"
+dataframeHeaderTextColor = "#CBD5E1"
+
+[theme.dark.sidebar]
+backgroundColor = "#070B12"
+secondaryBackgroundColor = "#111827"
+codeBackgroundColor = "#0F172A"
+textColor = "#F1F5F9"
+borderColor = "#1E293B"
+primaryColor = "#4F46E5"
+linkColor = "#818CF8"
+
+[theme.light]
+primaryColor = "#4338CA"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+codeBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+linkColor = "#4338CA"
+borderColor = "#E2E8F0"
+codeTextColor = "#312E81"
+blueColor = "#0284C7"
+greenColor = "#16A34A"
+yellowColor = "#CA8A04"
+orangeColor = "#EA580C"
+redColor = "#DC2626"
+violetColor = "#7C3AED"
+grayColor = "#64748B"
+chartCategoricalColors = [
+    "#4338CA",
+    "#0D9488",
+    "#EA580C",
+    "#DB2777",
+    "#0284C7",
+    "#9333EA",
+    "#DC2626",
+    "#059669",
+]
+chartSequentialColors = [
+    "#EEF2FF",
+    "#E0E7FF",
+    "#C7D2FE",
+    "#A5B4FC",
+    "#818CF8",
+    "#6366F1",
+    "#4F46E5",
+    "#4338CA",
+    "#3730A3",
+    "#312E81",
+]
+dataframeBorderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F1F5F9"
+dataframeHeaderTextColor = "#334155"
+
+[theme.light.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+codeBackgroundColor = "#E2E8F0"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+primaryColor = "#4338CA"
+linkColor = "#4338CA"

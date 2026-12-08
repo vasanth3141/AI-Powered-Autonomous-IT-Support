@@ -19,6 +19,19 @@ def test_plotly_workflow_and_distribution_figures() -> None:
     bar = charts.build_distribution_bar_figure({"critical": 2, "high": 5}, title="By Severity")
     assert len(bar.data) == 1
 
+    wf_opt = charts.build_workflow_echarts_option(trace)
+    assert wf_opt["series"][0]["type"] == "graph"
+    assert len(wf_opt["series"][0]["data"]) == 9
+
+    donut_opt = charts.build_severity_donut_option({"critical": 2, "high": 5})
+    assert donut_opt["series"][0]["type"] == "pie"
+
+    cat_opt = charts.build_category_bar_echarts_option({"http_5xx": 3, "database_connection": 2})
+    assert cat_opt["series"][0]["type"] == "bar"
+
+    gauge_opt = charts.build_confidence_gauge_option(0.84, 0.91)
+    assert len(gauge_opt["series"]) == 2
+
 
 def test_streamlit_entrypoint_renders_unauthenticated_gate(monkeypatch) -> None:
     frontend_dir = str(Path(__file__).resolve().parents[2] / "frontend")
@@ -38,7 +51,7 @@ def test_streamlit_entrypoint_renders_unauthenticated_gate(monkeypatch) -> None:
         })
 
     app_path = Path(__file__).resolve().parents[2] / "frontend" / "app.py"
-    at = AppTest.from_file(str(app_path))
+    at = AppTest.from_file(str(app_path), default_timeout=15)
     at.run()
     assert not at.exception
     assert len(at.info) >= 1

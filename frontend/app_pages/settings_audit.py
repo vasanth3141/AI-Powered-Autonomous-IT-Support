@@ -2,9 +2,22 @@
 
 import pandas as pd
 import streamlit as st
-from components import api_client
+from components import api_client, theme_ui
 
 st.title("Settings & Audit Log", icon=":material/admin_panel_settings:", anchor=False)
+
+with st.container(border=True):
+    st.subheader("Appearance & Themes", icon=":material/palette:", anchor=False)
+    t_col1, t_col2 = st.columns([1.2, 1], vertical_alignment="center")
+    with t_col1:
+        active_preset = theme_ui.render_theme_controls(key_prefix="settings", compact=False)
+    with t_col2:
+        info = theme_ui.THEME_PRESETS[active_preset]
+        st.markdown(
+            f"**Active Preset:** `{active_preset}`  \n"
+            f"**Palette Swatches:** :blue-badge[`{info['accent']}`] :green-badge[`{info['secondary']}`]"
+        )
+        st.caption("For Light / Dark / System mode, open **⋮ -> Settings -> Choose app theme** at the top right.")
 
 health = api_client.fetch_health() or {}
 with st.container(border=True):

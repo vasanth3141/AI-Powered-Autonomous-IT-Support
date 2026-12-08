@@ -58,37 +58,48 @@ except api_client.API_ERRORS as exc:
     st.error(f"Failed to load live dashboard telemetry: {exc}", title="API Error")
     st.stop()
 
-# KPI row
+# KPI row with sparklines
+conf_trend = [
+    round(float(i.get("confidence_score") or 0.0) * 100, 1)
+    for i in reversed(incidents[:12])
+] or None
 with st.container(horizontal=True):
     st.metric(
         "Active Incidents",
         metrics["active_incidents"],
         border=True,
         icon=":material/warning:",
+        height="stretch",
     )
     st.metric(
         "Avg Analysis Time",
         f"{metrics['avg_analysis_seconds']:.2f}s",
         border=True,
         icon=":material/timer:",
+        height="stretch",
     )
     st.metric(
         "Pending Approvals",
         metrics["pending_approvals"],
         border=True,
         icon=":material/approval:",
+        height="stretch",
     )
     st.metric(
         "Avg Confidence",
         f"{metrics['avg_confidence']:.0%}",
         border=True,
         icon=":material/psychology:",
+        chart_data=conf_trend,
+        chart_type="area",
+        height="stretch",
     )
     st.metric(
         "Verified Rate",
         f"{metrics['verified_recommendation_rate']:.0%}",
         border=True,
         icon=":material/verified:",
+        height="stretch",
     )
 
 # AI Hypothesis Banner
@@ -160,33 +171,38 @@ with col_graph:
                 st.caption(f"Latest trace: `{incidents[0]['incident_id'][:8]}` ({incidents[0]['category']})")
             except api_client.API_ERRORS:
                 latest_trace = []
-        wf_fig = charts.build_workflow_graph_figure(latest_trace)
-        st.plotly_chart(
-            wf_fig,
-            width="stretch",
+        st.echarts_chart(
+            charts.build_workflow_echarts_option(latest_trace),
+            height=245,
             alt="Nine-node LangGraph workflow execution status from input validation to persistence",
         )
 
     c_sev, c_cat = st.columns(2)
     with c_sev, st.container(border=True):
-        sev_fig = charts.build_distribution_bar_figure(
-            metrics.get("severity_counts", {}),
-            title="By Severity",
-            color_map={
-                "critical": "#EF4444",
-                "high": "#F97316",
-                "medium": "#F59E0B",
-                "low": "#3B82F6",
-                "info": "#6B7280",
-            },
+        st.markdown("**By Severity**")
+        st.echarts_chart(
+            charts.build_severity_donut_option(metrics.get("severity_counts", {})),
+            height=245,
+            alt="Incident counts grouped by severity",
         )
-        st.plotly_chart(sev_fig, width="stretch", alt="Incident counts grouped by severity")
     with c_cat, st.container(border=True):
-        cat_fig = charts.build_distribution_bar_figure(
-            metrics.get("category_counts", {}),
-            title="By Category",
+        st.markdown("**By Category**")
+        st.echarts_chart(
+            charts.build_category_bar_echarts_option(metrics.get("category_counts", {})),
+            height=245,
+            alt="Incident counts grouped by category",
         )
-        st.plotly_chart(cat_fig, width="stretch", alt="Incident counts grouped by category")
+
+    with st.container(border=True):
+        st.markdown("**RCA Confidence & Verification Quality**")
+        st.echarts_chart(
+            charts.build_confidence_gauge_option(
+                float(metrics.get("avg_confidence", 0.0)),
+                float(metrics.get("verified_recommendation_rate", 0.0)),
+            ),
+            height=215,
+            alt="Average root cause confidence and verified recommendation rate gauges",
+        )
 
 with col_approvals, st.container(border=True):
     st.subheader("Approval Queue", anchor=False)

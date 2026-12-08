@@ -31,9 +31,9 @@ with tab_wf:
         )
         detail = api_client.fetch_incident_detail(chosen)
         trace = detail.get("workflow_trace", [])
-        st.plotly_chart(
-            charts.build_workflow_graph_figure(trace),
-            width="stretch",
+        st.echarts_chart(
+            charts.build_workflow_echarts_option(trace),
+            height=260,
             alt="Nine-node LangGraph execution trace for the selected incident",
         )
         if trace:
@@ -74,12 +74,30 @@ with tab_eval:
             st.metric("Abstention Accuracy", f"{rag['abstention_accuracy']:.1%}", border=True)
             st.metric("E2E p95 Latency", f"{sys_m['e2e_p95_latency_ms']} ms", border=True)
 
-        st.markdown("**Per-Class Classification Breakdown (Measured on Test Split)**")
         per_class_rows = [
             {"Category": cat, **stats} for cat, stats in cls["per_class"].items()
         ]
+        per_class_df = pd.DataFrame(per_class_rows)
+
+        c_radar, c_bars = st.columns([1, 1.35], gap="medium")
+        with c_radar, st.container(border=True):
+            st.markdown("**Overall Benchmark Radar**")
+            st.echarts_chart(
+                charts.build_eval_radar_option(cls, rag),
+                height=290,
+                alt="Radar chart of classification accuracy, macro F1, RAG recall, MRR, and abstention",
+            )
+        with c_bars, st.container(border=True):
+            st.markdown("**Per-Class Precision / Recall / F1**")
+            st.echarts_chart(
+                charts.build_eval_per_class_echarts_option(per_class_df),
+                height=290,
+                alt="Grouped bar chart comparing precision, recall, and F1 per error category",
+            )
+
+        st.markdown("**Per-Class Classification Breakdown (Measured on Test Split)**")
         st.dataframe(
-            pd.DataFrame(per_class_rows),
+            per_class_df,
             hide_index=True,
             width="stretch",
             alt="Per-category precision, recall, F1, and support counts",

@@ -1,12 +1,13 @@
 """Streamlit entrypoint for the AI IT Support & Root Cause Analysis Command Center."""
 
 import streamlit as st
-from components import api_client
+from components import api_client, charts, theme_ui
 
 st.set_page_config(
     page_icon=":material/security:",
     layout="wide",
 )
+theme_ui.apply_active_theme()
 
 # Initialize shared session state
 if "access_token" not in st.session_state:
@@ -72,6 +73,11 @@ with st.sidebar:
             except api_client.API_ERRORS as exc:
                 st.error(f"Sign-in failed: {exc}", icon=":material/error:")
 
+    st.divider()
+    st.markdown("**Theme & Appearance**")
+    theme_ui.render_theme_controls(key_prefix="sidebar", compact=True)
+    st.caption("Toggle Dark / Light mode in top-right **⋮ -> Settings**.")
+
 # Define multi-page navigation using app_pages/
 pages = {
     "Command Center": [
@@ -134,11 +140,40 @@ if not health:
     )
 
 if not st.session_state.access_token:
-    st.title(nav.title, icon=nav.icon)
+    hero_path = theme_ui.ASSETS_DIR / "hero_banner.svg"
+    if hero_path.is_file():
+        st.image(
+            str(hero_path),
+            width="stretch",
+            alt="Autonomous IT Support and Root Cause Command Center telemetry banner",
+        )
+
+    st.title(nav.title, icon=nav.icon, anchor=False)
     st.info(
         "Sign in using the left sidebar (`approver`, `analyst`, or `viewer`) to access live incident telemetry.",
         title="Authentication Required",
+        icon=":material/lock:",
     )
+
+    with st.container(horizontal=True):
+        with st.container(border=True):
+            st.markdown("**:material/shield_lock: Secret Redaction & Triage**")
+            st.caption("Scrubs credentials and PII before hybrid rule + Gemini classification.")
+        with st.container(border=True):
+            st.markdown("**:material/menu_book: Grounded Runbook RAG**")
+            st.caption("Retrieves PDF/MD runbooks from ChromaDB with strict citation validation.")
+        with st.container(border=True):
+            st.markdown("**:material/approval: RBAC Approval Gate**")
+            st.caption("Pauses remediation at LangGraph checkpoints until approver sign-off.")
+
+    with st.container(border=True):
+        st.subheader("9-Node LangGraph Execution Pipeline (Preview)", anchor=False)
+        st.caption("Interactive workflow graph showing log parsing, RCA, RAG grounding, verification, and approval.")
+        st.echarts_chart(
+            charts.build_workflow_echarts_option(preview_mode=True),
+            height=245,
+            alt="Preview of the nine-node LangGraph incident analysis and approval pipeline",
+        )
     st.stop()
 
 nav.run()

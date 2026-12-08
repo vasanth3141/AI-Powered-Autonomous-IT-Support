@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 44" fill="none">
+  <defs>
+    <linearGradient id="shieldGradLight" x1="4" y1="4" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 4L7 10.5V21C7 30.2 13.4 38.4 22 40.5C30.6 38.4 37 30.2 37 21V10.5L22 4Z" fill="url(#shieldGradLight)" fill-opacity="0.14" stroke="url(#shieldGradLight)" stroke-width="2.2"/>
+  <path d="M13.5 22.5H17.5L20 16.5L23.5 27.5L26 21.5H30.5" stroke="#4338CA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="30.5" cy="21.5" r="2" fill="#16A34A"/>
+  <text x="48" y="21" fill="#0F172A" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.2">AI Support Ops</text>
+  <text x="48" y="34" fill="#64748B" font-family="Inter, Segoe UI, sans-serif" font-size="10.5" font-weight="500">Autonomous RCA Command</text>
+</svg>

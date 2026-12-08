@@ -132,9 +132,9 @@ with st.container(border=True):
 
     if detail.get("workflow_trace"):
         st.markdown("**LangGraph Workflow Execution**")
-        st.plotly_chart(
-            charts.build_workflow_graph_figure(detail["workflow_trace"]),
-            width="stretch",
+        st.echarts_chart(
+            charts.build_workflow_echarts_option(detail["workflow_trace"]),
+            height=245,
             alt="Workflow node execution graph for the selected incident",
         )
 

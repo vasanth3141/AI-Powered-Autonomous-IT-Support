@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" fill="none">
+  <defs>
+    <linearGradient id="bgMesh" x1="0" y1="0" x2="1200" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#083344"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 40) rotate(25) scale(360 180)">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 170) rotate(-15) scale(340 160)">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94A3B8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="220" rx="18" fill="url(#bgMesh)"/>
+  <rect width="1200" height="220" rx="18" fill="url(#grid)"/>
+  <rect width="1200" height="220" rx="18" fill="url(#glow1)"/>
+  <rect width="1200" height="220" rx="18" fill="url(#glow2)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="218.5" rx="17.25" stroke="#6366F1" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Telemetry waveform & pipeline nodes on right -->
+  <path d="M720 148 C770 148, 785 88, 830 88 C875 88, 885 135, 930 135 C975 135, 995 62, 1045 62 C1095 62, 1110 112, 1155 112" stroke="#38BDF8" stroke-width="2.5" stroke-opacity="0.75" fill="none"/>
+  <path d="M720 165 C780 165, 805 118, 855 118 C905 118, 920 156, 975 156 C1030 156, 1055 94, 1155 94" stroke="#818CF8" stroke-width="1.8" stroke-dasharray="5 5" stroke-opacity="0.6" fill="none"/>
+
+  <circle cx="830" cy="88" r="7" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+  <circle cx="930" cy="135" r="7" fill="#0F172A" stroke="#A78BFA" stroke-width="2.5"/>
+  <circle cx="1045" cy="62" r="8" fill="#0F172A" stroke="#34D399" stroke-width="2.5"/>
+  <circle cx="1155" cy="112" r="6" fill="#34D399"/>
+
+  <!-- Status cards visual -->
+  <rect x="855" y="148" width="122" height="38" rx="8" fill="#0F172A" fill-opacity="0.82" stroke="#334155"/>
+  <circle cx="873" cy="167" r="4.5" fill="#34D399"/>
+  <text x="886" y="165" fill="#E2E8F0" font-family="Inter, Segoe UI, sans-serif" font-size="10.5" font-weight="600">9-Node Graph</text>
+  <text x="886" y="178" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="9.5">Verified RCA</text>
+
+  <rect x="992" y="148" width="136" height="38" rx="8" fill="#0F172A" fill-opacity="0.82" stroke="#334155"/>
+  <circle cx="1010" cy="167" r="4.5" fill="#38BDF8"/>
+  <text x="1023" y="165" fill="#E2E8F0" font-family="Inter, Segoe UI, sans-serif" font-size="10.5" font-weight="600">RAG Runbooks</text>
+  <text x="1023" y="178" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="9.5">Cited + Redacted</text>
+
+  <!-- Left Hero Title & Subtitle -->
+  <rect x="44" y="34" width="188" height="26" rx="13" fill="#4F46E5" fill-opacity="0.28" stroke="#818CF8" stroke-opacity="0.5"/>
+  <text x="60" y="51" fill="#C7D2FE" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">AUTONOMOUS IT SUPPORT</text>
+  <text x="44" y="102" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="34" font-weight="700">Incident &amp; Root Cause Command Center</text>
+  <text x="44" y="138" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="15.5">Secret-redacted log triage, hybrid rule + LLM RCA, grounded runbook RAG, and RBAC approvals.</text>
+  <text x="44" y="176" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="12.5">FastAPI + LangGraph + Neon PostgreSQL + ChromaDB + Apache ECharts</text>
+</svg>
